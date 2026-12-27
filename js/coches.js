@@ -199,7 +199,7 @@ function humear(dt){const f=Math.max(patina,Math.min(1,(derrape-.11)*7));
   while(resto>=1){resto--;for(const l of[-.82,.82]){const p=humos[nh++%humos.length];p.t=0;p.f=f;p.vx=(Math.random()-.5)*1.6-q*patina*2.5;p.vz=(Math.random()-.5)*1.6-c*patina*2.5;
    p.o.position.set(x+l*c-1.3*q+(Math.random()-.5)*.3,.3,z-l*q-1.3*c+(Math.random()-.5)*.3);p.o.material.rotation=Math.random()*6.3;p.o.visible=true}}}
  for(const p of humos){if(!p.o.visible)continue;p.t+=dt;const e=p.t/2.6;if(e>=1){p.o.visible=false;continue}
-  p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*(.35+e*.5);p.o.scale.setScalar(.8+4*Math.sqrt(e));p.o.material.opacity=.92*Math.min(1,p.f+.35)*(1-e*e)}}
+  p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*(.35+e*.5);p.o.scale.setScalar(.5+2.8*Math.sqrt(e));p.o.material.opacity=.5*Math.min(1,p.f+.35)*(1-e*e)}}
 /* online: se encienden las lentes del propio modelo, igual que en tu coche */
 function lentesRival(auto,id){const R_=REAL[id],lista=[],mallas=[];auto.traverse(o=>{const d=o.isMesh&&o.userData.d;if(d&&d.lz&&(!R_||d.luz||!d.at&&(d.bl||d.map==(R_.led?11:24))))mallas.push(o)});
  for(const o of mallas){const g=o.userData.d.lz,m=o.material=o.material.clone();m.toneMapped=false;m.emissiveMap=null;m.emissive.setHex(0);

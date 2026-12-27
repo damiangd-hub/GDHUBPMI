@@ -5,3 +5,6 @@ button:not(html.movil .pad button):focus-visible{outline:2px solid #ffb000;outli
 button.on:not(html.movil .pad button),#top button.on{border-bottom-color:#ffb000!important;background:linear-gradient(160deg,#ffb000,#c65300)!important}
 button:disabled{opacity:.45;cursor:default}
 button[aria-pressed="true"]:not(html.movil .pad button){border-color:#ffb000!important}
+
+/* la línea del tiempo se parte en dos en vez de cortarse */
+#rot small{white-space:normal}

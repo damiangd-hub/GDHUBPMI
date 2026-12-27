@@ -1,7 +1,7 @@
 
-const T=THREE,MOVIL=window.MOVIL=document.documentElement.classList.contains('movil'),R=new T.WebGLRenderer({antialias:!MOVIL,powerPreference:'high-performance'});
-if(MOVIL)R.capabilities.getMaxAnisotropy=()=>4;
-let pr=Math.min(devicePixelRatio,MOVIL?1.25:2),fpsN=0,fpsT=0;
+const T=THREE,MOVIL=window.MOVIL=document.documentElement.classList.contains('movil'),R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+if(MOVIL){const m=R.capabilities.getMaxAnisotropy();R.capabilities.getMaxAnisotropy=()=>Math.min(8,m)}
+let pr=Math.min(devicePixelRatio,2),fpsN=0,fpsT=0;
 R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=MOVIL?T.PCFShadowMap:T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.25;document.body.prepend(R.domElement);
 {const C=T.ShaderChunk,antes=C.lights_fragment_begin;
 C.lights_fragment_begin=antes.replace(/#if defined\( USE_SHADOWMAP \) && \( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS \)\s*directionalLightShadow = directionalLightShadows\[ i \];[^\n]*\n[^\n]*\n\s*#endif/,`#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX == 0 ) && NUM_DIR_LIGHT_SHADOWS > 1
@@ -28,10 +28,10 @@ if(window.visualViewport)visualViewport.addEventListener('resize',remedir);
 if(window.ResizeObserver)new ResizeObserver(size).observe(R.domElement);
 setInterval(size,500);remedir();
 const hemi=new T.HemisphereLight(0xffffff,0x66704f,.75);scene.add(hemi);
-const sun=new T.DirectionalLight(0xfff0d0,.75);sun.castShadow=true;sun.shadow.mapSize.setScalar(MOVIL?1024:2048);
+const sun=new T.DirectionalLight(0xfff0d0,.75);sun.castShadow=true;sun.shadow.mapSize.setScalar(Math.min(MOVIL?2048:4096,R.capabilities.maxTextureSize));
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:700});sun.shadow.bias=-.00012;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
 /* segunda luz sin brillo: solo aporta el mapa de sombras de 200 m */
-const solLejos=new T.DirectionalLight(0x000000,0);solLejos.castShadow=true;{const m=matchMedia('(pointer:coarse)').matches?1024:Math.min(4096,R.capabilities.maxTextureSize);solLejos.shadow.mapSize.set(m,m)}
+const solLejos=new T.DirectionalLight(0x000000,0);solLejos.castShadow=true;{const m=matchMedia('(pointer:coarse)').matches?2048:Math.min(4096,R.capabilities.maxTextureSize);solLejos.shadow.mapSize.set(m,m)}
 Object.assign(solLejos.shadow.camera,{left:-205,right:205,top:205,bottom:-205,near:1,far:900});solLejos.shadow.bias=-.0003;solLejos.shadow.normalBias=.2;solLejos.shadow.autoUpdate=false;scene.add(solLejos,solLejos.target);
 const dirSol=new T.Vector3(),dirAnt=new T.Vector3(),centroAnt=new T.Vector3(1e9,0,0),ejeX=new T.Vector3(),ejeY=new T.Vector3(),cen=new T.Vector3();let tSombra=0;
 function sombras(p,ahora){const d=window.solDir||[.45,.8,.3];dirSol.set(d[0],Math.max(.07,d[1]),d[2]).normalize();
@@ -52,7 +52,7 @@ function redonda(w,h,d){const m=Math.min(w,h,d);if(m<.035)return new T.BoxGeomet
  return g}
 function box(p,w,h,d,c,x,y,z){const m=new T.Mesh(redonda(w,h,d),c.isMaterial?c:mat(c));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m}
 /* TEXTURAS generadas en canvas */
-function tex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+function tex(w,h,draw,rx,ry){const c=document.createElement('canvas'),k=w<=512&&h<=512?2:1;c.width=w*k;c.height=h*k;const cx=c.getContext('2d');cx.scale(k,k);draw(cx,w,h);
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx||1,ry||1);t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
 const ruido=(base,n)=>(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=Math.random()<.5?'#0002':'#fff2';g.fillRect(Math.random()*w,Math.random()*h,2,2)}};
 const LUZ=new T.MeshBasicMaterial({color:0xfff6cf});
@@ -1115,7 +1115,10 @@ function conducir(dt,gas,brk,giro,analog){
 }
 
 /* HUMO de neumáticos */
-const nube=tex(128,128,g=>{for(let i=0;i<26;i++){const x=64+(Math.random()-.5)*56,y=64+(Math.random()-.5)*56,q=g.createRadialGradient(x,y,0,x,y,34);q.addColorStop(0,'rgba(255,255,255,.75)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}});
+const nube=(()=>{const n=128,d=new Uint8Array(n*n*4),p=Array.from({length:18},()=>[64+(Math.random()-.5)*52,64+(Math.random()-.5)*52]);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){let t=1;for(const[a,b]of p)t*=1-.32*Math.max(0,1-Math.hypot(x-a,y-b)/34);
+  const borde=Math.max(0,Math.min(1,(62-Math.hypot(x-64,y-64))/24));d.set([255,255,255,Math.round(255*(1-t)*borde)],(y*n+x)*4)}
+ const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
 const humos=Array.from({length:320},()=>{const o=new T.Sprite(new T.SpriteMaterial({map:nube,color:0xd6d6d8,transparent:true,depthWrite:false,opacity:0}));o.visible=false;scene.add(o);return{o,t:9,vx:0,vz:0,f:0}});
 let nh=0,resto=0;
 
@@ -1366,6 +1369,6 @@ function tick(now){
  if(!MOVIL||now-(tick.g||0)>100){tick.g=now;const g=$('gps').getContext('2d'),c=Math.cos(th)*3,q=Math.sin(th)*3;g.setTransform(1,0,0,1,0,0);g.fillStyle='#23301f';g.fillRect(0,0,540,300);
  g.setTransform(-c,-q,q,-c,270,210);g.drawImage(lienzo,-P.r-x,-P.r-z,2*P.r,2*P.r);window.gpsDibuja&&gpsDibuja(g,x,z,3);
  g.setTransform(1,0,0,1,270,210);g.fillStyle='#ffb000';g.beginPath();g.moveTo(0,-20);g.lineTo(13,14);g.lineTo(0,7);g.lineTo(-13,14);g.fill();if(grande)mapaGrande(g)}}
- if(MOVIL){fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<40?Math.max(.7,pr-.15):fps>56?Math.min(pr+.1,devicePixelRatio,1.4):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
+ if(MOVIL){fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<35?Math.max(Math.min(1.25,devicePixelRatio),pr-.25):fps>56?Math.min(pr+.25,devicePixelRatio,2):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
  pintaRetro();R.render(scene,camera);requestAnimationFrame(tick)}
 requestAnimationFrame(tick);

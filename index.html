@@ -12,7 +12,7 @@ window.control='ambos';try{const c=localStorage.getItem('control');if(c=='teclad
 for(const t of['keydown','keyup','keypress'])addEventListener(t,e=>{if(window.control=='mando'&&e.isTrusted&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.stopImmediatePropagation()},true);</script>
 <script>/* la vista previa bloquea el mando: sin permiso, lista vacia */
 (()=>{const g=navigator.getGamepads;if(!g)return;try{Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{if(window.control=='teclado')return[];try{return g.call(navigator)}catch(e){return[]}}})}catch(e){}})();</script>
-<script>const DIST_DETALLE=330; /* m: distancia para ocultar balcones y azoteas */</script>
+<script>const DIST_DETALLE=450; /* m: distancia para ocultar balcones y azoteas */</script>
 <!-- ===== LÍMITE DE TAMAÑO: este archivo NO debe superar 25 MB. Comprobarlo tras cada cambio. ===== -->
 <script src="js/extra1.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -56,6 +56,7 @@ if(matchMedia('(hover:none) and (pointer:coarse)').matches||/Android|iPhone|iPad
 <script src="js/sonido.js"></script>
 <script src="js/panel.js"></script>
 <script src="js/juego.js"></script><canvas id="evo" width="1320" height="200" role="img" aria-label="Cuadro de instrumentos"></canvas>
+<script src="js/graficos.js"></script>
 <script src="js/extra2.js"></script>
 <script src="js/gps.js"></script>
 <link rel="stylesheet" href="css/estilo4.css" id="movil-css">
