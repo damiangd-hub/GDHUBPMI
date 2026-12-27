@@ -1,0 +1,9 @@
+
+#evo,html #evo{width:min(840px,96vw);aspect-ratio:1320/200}
+@media(pointer:coarse){#evo,html #evo{width:max(300px,min(660px,calc(100vw - 350px)))}}
+@media(pointer:coarse) and (orientation:portrait){#evo,html #evo{width:96vw}}
+#calle,#meteo{position:fixed;left:50%;transform:translateX(-50%);z-index:5;color:#fff;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none;font-family:system-ui,sans-serif}
+#calle{top:calc(6px + env(safe-area-inset-top,0px));font-size:14px;font-weight:700;line-height:18px;padding:4px 14px;background:#111418d9;border-radius:6px;border-bottom:2px solid #ffb000}
+#meteo{top:calc(36px + env(safe-area-inset-top,0px));font-size:11px;font-weight:600;text-shadow:0 1px 3px #000}
+@media(max-width:1100px){#calle{top:calc(62px + env(safe-area-inset-top,0px));max-width:60vw}#meteo{top:calc(92px + env(safe-area-inset-top,0px));max-width:60vw}}
+#cred{display:none}#mapa.grande #cred{display:block}

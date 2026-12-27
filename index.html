@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<script>/* CONTROL: 'ambos', 'teclado' o 'mando'; el dispositivo no elegido queda bloqueado */
+window.control='ambos';try{const c=localStorage.getItem('control');if(c=='teclado'||c=='mando')window.control=c}catch(e){}
+for(const t of['keydown','keyup','keypress'])addEventListener(t,e=>{if(window.control=='mando'&&e.isTrusted&&!/INPUT|TEXTAREA/.test(e.target.tagName))e.stopImmediatePropagation()},true);</script>
+<script>/* la vista previa bloquea el mando: sin permiso, lista vacia */
+(()=>{const g=navigator.getGamepads;if(!g)return;try{Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{if(window.control=='teclado')return[];try{return g.call(navigator)}catch(e){return[]}}})}catch(e){}})();</script>
+<script>const DIST_DETALLE=330; /* m: distancia para ocultar balcones y azoteas */</script>
+<!-- ===== LÍMITE DE TAMAÑO: este archivo NO debe superar 25 MB. Comprobarlo tras cada cambio. ===== -->
+<script src="js/extra1.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Ruta Ibérica: Palma de Mallorca</title>
+<meta name="claude:search" content="Juego 3D de conducción de un deportivo por el centro de Palma de Mallorca, con datos de OpenStreetMap, con teclado o botones táctiles, cámaras y vista interior.">
+<link rel="stylesheet" href="css/estilo1.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&display=swap">
+<link rel="stylesheet" href="css/estilo2.css"><link rel="stylesheet" href="css/estilo3.css"></head><body>
+<div id="mapa"><canvas id="gps" width="540" height="300"></canvas></div>
+<div id="carga" aria-label="Cargando"></div>
+<div class="p" id="hud"><div class="f"><div><span id="vel">0</span> km/h</div><span id="gear">D</span><div id="lim">80</div></div>
+<div class="f" id="tes">Luces apagadas</div>
+<div class="f"><span>Combustible</span><meter id="fuel" min="0" max="1" low=".2" optimum="1" value="1"></meter></div>
+<div class="f"><span id="hora">08:00</span><span id="km">0.00 km</span></div></div>
+<button id="ocultar" style="position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:6" title="Menú (U)" aria-label="Mostrar u ocultar menú">☰</button>
+<div id="menu" hidden></div>
+<div id="top"><button id="bh" title="Claxon (H)" aria-label="Claxon">📯</button><button id="bs" title="Sonido (J)" aria-label="Sonido">🔊</button><button id="cam" title="Cámara (C)" aria-label="Cámara">🎥</button><button id="mr" title="Marcha D / R (Ctrl o Mayús)" aria-label="Cambiar marcha adelante o atrás">D/R</button><button id="res" title="Reiniciar" aria-label="Reiniciar">🔄</button><button id="vol" title="Joystick" aria-label="Joystick">🎮</button><button id="bl" title="Luces: apagadas, cortas, largas (L)" aria-label="Luces"><svg viewBox="0 0 24 24" width="22" height="20" fill="none" stroke="#4ade80" stroke-width="2"><path d="M13 5c-7 0-7 14 0 14zM11 7L2 10M11 12l-9 3M11 17l-6 2"/></svg></button><button id="bq" title="Intermitente izquierdo (Q)" aria-label="Intermitente izquierdo">⬅️</button><button id="bf" title="Emergencia (F)" aria-label="Luces de emergencia">⚠️</button><button id="be" title="Intermitente derecho (E)" aria-label="Intermitente derecho">➡️</button><button id="bn" title="Día / noche (N)" aria-label="Día o noche">🌗</button></div>
+<div class="p" id="aviso" hidden style="left:50%;top:110px;transform:translateX(-50%);padding:10px 16px;width:max-content;max-width:85vw"></div>
+<div class="p" id="cal" hidden style="left:50%;top:30%;transform:translateX(-50%);padding:16px;width:min(340px,85vw);z-index:5"><p id="msg" style="margin:0 0 12px"></p><button id="sig">Siguiente</button> <button id="can">Cancelar</button></div>
+<div class="pad" id="l"><button id="izq" aria-label="Girar izquierda">◀</button><button id="der" aria-label="Girar derecha">▶</button></div>
+<div class="pad" id="r"><button id="brk">Freno</button><button id="gas">Acelerar</button></div>
+<script id="ui">
+for(const i of ['bs','vol','bn'])document.getElementById('menu').appendChild(document.getElementById(i));
+/* móvil o tableta: pantalla táctil sin ratón */
+if(matchMedia('(hover:none) and (pointer:coarse)').matches||/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent))document.documentElement.classList.add('movil');
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.DATOS={};{const c={};window.datos=id=>c[id]||=new Promise((ok,ko)=>{const t=document.createElement('script');t.src='datos/'+id+'.js';t.onload=()=>ok(DATOS[id]);t.onerror=()=>{delete c[id];alert('No se pudo cargar '+t.src);ko()};document.head.appendChild(t)})}</script>
+<script src="datos/palma.js"></script>
+
+
+
+
+
+
+
+
+
+
+<script src="js/coches.js"></script>
+<script src="js/gps-mapa.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/juego.js"></script><canvas id="evo" width="1320" height="200" role="img" aria-label="Cuadro de instrumentos"></canvas>
+<script src="js/extra2.js"></script>
+<script src="js/gps.js"></script>
+<link rel="stylesheet" href="css/estilo4.css" id="movil-css">
+<script id="movil-js" src="js/movil-js.js"></script>
+<link rel="stylesheet" href="css/estilo5.css" id="pro">
+<script src="js/extra3.js"></script>
+<script type="module" id="multijugador" src="js/multijugador.js"></script>
+<style>input,select,textarea{font-size:16px!important}</style>
+<script>
+/* sin zoom de página: iOS ignora user-scalable=no */
+for(const t of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('focusout',()=>setTimeout(()=>scrollTo(0,0),50));
+</script>
+<script src="js/extra4.js"></script>
+
+<link rel="stylesheet" href="css/estilo6.css">
+<script src="js/personaje.js"></script>
+<link rel="stylesheet" href="css/estilo7.css" id="botones">
+</body></html>

@@ -1,0 +1,5 @@
+html.apie .pad,html.apie #evo,html.apie .abre,html.apie #bl,html.apie #bq,html.apie #be,html.apie #bf,html.apie #lk,html.apie #bh,html.apie #res{display:none!important}
+#joy{position:fixed;left:22px;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;background:#1114;border:2px solid #fff5;z-index:9;touch-action:none}
+#joy i{position:absolute;left:40px;top:40px;width:46px;height:46px;border-radius:50%;background:#fffc;pointer-events:none}
+#correr{position:fixed;right:22px;bottom:calc(36px + env(safe-area-inset-bottom,0px));width:84px;height:84px;border-radius:50%;z-index:9}
+@media(pointer:fine){#joy,#correr{display:none!important}}

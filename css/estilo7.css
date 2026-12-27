@@ -1,0 +1,7 @@
+
+button:not(html.movil .pad button),#mp button,#menu #mp button:not([hidden]){border:1px solid #ffffff38!important;border-bottom:3px solid #35d6ff!important;border-radius:4px!important;background:linear-gradient(160deg,#2b3a4ef2,#070b12f2 60%)!important;color:#fff!important;font-family:'Chakra Petch',system-ui,sans-serif!important;font-weight:600;box-shadow:0 3px 10px #0007,inset 0 1px 0 #ffffff30;cursor:pointer}
+button:not(html.movil .pad button):hover{filter:brightness(1.3)}
+button:not(html.movil .pad button):focus-visible{outline:2px solid #ffb000;outline-offset:2px}
+button.on:not(html.movil .pad button),#top button.on{border-bottom-color:#ffb000!important;background:linear-gradient(160deg,#ffb000,#c65300)!important}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed="true"]:not(html.movil .pad button){border-color:#ffb000!important}
