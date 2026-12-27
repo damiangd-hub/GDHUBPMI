@@ -77,6 +77,7 @@ for(const[y,x0,x1,z0,z1]of[[V6,-16,16,-18,-6],[V13,-4,4,-120,-34]]){const rt=new
   m.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse).multiply(o.matrixWorld);
   pl.setFromNormalAndCoplanarPoint(N,P).applyMatrix4(vc.matrixWorldInverse);cl.set(pl.normal.x,pl.normal.y,pl.normal.z,pl.constant);const e=vc.projectionMatrix.elements;q.set((Math.sign(cl.x)+e[8])/e[0],(Math.sign(cl.y)+e[9])/e[5],-1,(1+e[10])/e[14]);cl.multiplyScalar(2/cl.dot(q));e[2]=cl.x;e[6]=cl.y;e[10]=cl.z+1;e[14]=cl.w;
   const antes=rd.getRenderTarget(),s=rd.shadowMap.autoUpdate;espejos.forEach(z=>z.visible=false);rd.shadowMap.autoUpdate=false;rd.setRenderTarget(rt);rd.clear();rd.render(sc,vc);rd.setRenderTarget(antes);rd.shadowMap.autoUpdate=s;espejos.forEach(z=>z.visible=true)}}
+window.boca=true;
 /* el coche no puede caer por la boca */
 [[-4.95,-6.1],[4.95,-6.1],[4.95,6.1],[-4.95,6.1]].forEach((p,i,q)=>pared(...mundo(...p),...mundo(...q[(i+1)%4]),1.2));
 /* ---- a pie ---- */
@@ -86,7 +87,8 @@ window.inter={
  /* la cámara no atraviesa los muros laterales */
  encaja(o,w){const[lx,lz]=local(o.x,o.z),p=mundo(Math.max(-w,Math.min(w,lx)),lz);o.x=p[0];o.z=p[1]},local,
  /* undefined: calle normal · null: no se puede pasar · número: altura del suelo */
- alt(x,z,y){const[lx,lz]=local(x,z);if(y>-.3&&!(Math.abs(lx)<4.95&&Math.abs(lz)<6))return;
+ alt(x,z,y){const[lx,lz]=local(x,z);
+  if(y>-.3&&Math.abs(lx)<4.6&&lz>=6&&lz<8)return 0;/* embocadura: el muro invisible es solo para coches */if(y>-.3&&!(Math.abs(lx)<4.95&&Math.abs(lz)<6))return;
   if(y<-5&&y>-7&&Math.abs(lz-ZT)<.45&&!P_.some(p=>Math.abs(lx-p)<.45))return null;
   if(y<-9&&[-40,-56,-72,-88,-104].some(c=>Math.hypot(lx,lz-c)<.85))return null;
   let m=null;const ve=h=>{if(Math.abs(h-y)<.7&&(m===null||h>m))m=h};

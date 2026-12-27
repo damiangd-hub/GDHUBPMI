@@ -158,7 +158,8 @@ const grietas=(g,w)=>{g.strokeStyle='#1c1e2088';g.lineWidth=1.5;for(let i=0;i<14
 const P=JSON.parse(JSON.stringify(DATOS.palma),(k,v)=>{if(typeof v!='string'||v[0]!='~')return v;
  const n=v.slice(1).split(' '),o=[];let x=0,y=0;for(let i=0;i<n.length;i+=2){x+=parseInt(n[i],36);y+=parseInt(n[i+1],36);o.push([x/10,y/10])}return o}),INICIO=P.ini;
 const rej=new Map(),CEL=20;
-function pared(a,b,c,d,alt){const s=[a,b,c,d,alt];for(let i=Math.floor(Math.min(a,c)/CEL);i<=Math.floor(Math.max(a,c)/CEL);i++)for(let j=Math.floor(Math.min(b,d)/CEL);j<=Math.floor(Math.max(b,d)/CEL);j++){const k=i+','+j;(rej.get(k)||rej.set(k,[]).get(k)).push(s)}}
+const enBoca=(x,z)=>{const a=(x-336)*-.663-(z-95)*.75,b=(x-336)*.75-(z-95)*.663;return Math.abs(a)<6&&b>-7&&b<10};
+function pared(a,b,c,d,alt){if(!window.boca&&enBoca((a+c)/2,(b+d)/2))return;const s=[a,b,c,d,alt];for(let i=Math.floor(Math.min(a,c)/CEL);i<=Math.floor(Math.max(a,c)/CEL);i++)for(let j=Math.floor(Math.min(b,d)/CEL);j<=Math.floor(Math.max(b,d)/CEL);j++){const k=i+','+j;(rej.get(k)||rej.set(k,[]).get(k)).push(s)}}
 /* fracción del tramo p-q en la que cruza la primera pared (1 = libre) */
 function cruce(px,pz,qx,qz,y){let m=1;const rx=qx-px,rz=qz-pz;
  for(let i=Math.floor(Math.min(px,qx)/CEL);i<=Math.floor(Math.max(px,qx)/CEL);i++)for(let j=Math.floor(Math.min(pz,qz)/CEL);j<=Math.floor(Math.max(pz,qz)/CEL);j++)for(const[a,b,c,d,al]of rej.get(i+','+j)||[]){
@@ -336,7 +337,7 @@ for(const[i,h]of[[21,31],[394,28],[45,27],[40,24.8]])P.e[i][0]=h; /* Avingudes x
  for(const x of[-.82,.82])banco.push([B(.07,.45,.07),hie,x,.225,.24],[B(.07,.97,.07),hie,x,.485,-.27],[B(.07,.06,.56),hie,x,.42,-.01],[B(.07,.05,.58),hie,x,.69,0],[B(.06,.24,.06),hie,x,.56,.24],[B(.13,.025,.13),hie,x,.012,.24],[B(.13,.025,.13),hie,x,.012,-.27]);
  pap.push([C(.19,.21,.04),negro,0,.02,0],[C(.055,.055,.22),negro,0,.14,0],[C(.24,.21,.66),negro,0,.57,0],[C(.25,.25,.04),gris,0,.82,0],[C(.255,.255,.05),negro,0,.9,0],
   [C(.025,.025,.14),negro,-.19,.98,0],[C(.025,.025,.14),negro,.19,.98,0],[C(.27,.27,.05),negro,0,1.06,0],[C(.15,.15,.04),gris,0,1.1,0],[C(.035,.035,.02),negro,0,1.125,0]);
- window.poner2=(piezas,sitios,y0=0)=>{if(!sitios.length)return;const o=new T.Object3D();for(const[geo,m,x,y,z]of piezas){const im=new T.InstancedMesh(geo,m,sitios.length);
+ window.poner2=(piezas,sitios,y0=0)=>{sitios=sitios.filter(q=>!enBoca(q[0],q[1]));if(!sitios.length)return;const o=new T.Object3D();for(const[geo,m,x,y,z]of piezas){const im=new T.InstancedMesh(geo,m,sitios.length);
    sitios.forEach(([a,b,g],i)=>{const c=Math.cos(g||0),n=Math.sin(g||0);o.position.set(a+x*c+z*n,y0+y,b-x*n+z*c);o.rotation.y=g||0;o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.frustumCulled=false;im.castShadow=im.receiveShadow=true;scene.add(im)}};
  window.BANCO=banco;window.PAPELERA=pap;}
  /* AMBIENTE: monumento a Jaume I, palmeras, farolas, terrazas, bancos, contenedores y bicis */
@@ -1198,6 +1199,7 @@ addEventListener('gamepadconnected',()=>aviso('Mando conectado'));
 const zona=a=>Math.abs(a)<.08?0:Math.sign(a)*(Math.abs(a)-.08)/.92;
 function leer(){const g=document.hasFocus()?mando():null;if(!g){if(antes[0])pito=false;rafaga=false;antes=[];return null}
  const b=g.buttons.map(q=>q.pressed),si=i=>b[i]&&!antes[i];
+ if(window.apie){pito=rafaga=false;if(si(9))menu();antes=b;return null}
  if(b[0]!=!!antes[0])pito=b[0];
  if(si(1))marcha();if(si(3))camara();rafaga=b[2];
  if(si(5))subir();if(si(4))bajar();if(si(10))$('bn').click();if(si(11))modoCambio();
