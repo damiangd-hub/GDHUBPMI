@@ -198,12 +198,12 @@ window.persona=(dt,w)=>{if(!window.carroc)return;window.carroc.updateWorldMatrix
   const dx=nx-x,dz=nz-z,lx=dx*Math.cos(th)-dz*Math.sin(th),lz=dx*Math.sin(th)+dz*Math.cos(th);
   if(Math.abs(lx)<1.2&&Math.abs(lz)<2.55){nx=px;nz=pz;const fx=Math.sin(ang)*vel*dt,fz=Math.cos(ang)*vel*dt;
    for(const[a,b]of[[fx,0],[0,fz]]){const X_=px+a-x,Z_=pz+b-z;if(Math.abs(X_*Math.cos(th)-Z_*Math.sin(th))>=1.2||Math.abs(X_*Math.sin(th)+Z_*Math.cos(th))>=2.55){nx=px+a;nz=pz+b;break}}}
-  px=nx;pz=nz;if(I){const az=I.arrastre(px,pz,py,dt),h2=az?I.alt(px,pz+az,py):null;if(typeof h2=='number'){pz+=az;py=h2}}P=andando(px,pz,ang,vel,dt);P.cad.y+=py;for(const v_ of[...P.manos,...P.pies])v_.y+=py;
+  px=nx;pz=nz;if(I){const m_2=I.arrastre(px,pz,py,dt),h2=m_2?I.alt(px+m_2[0],pz+m_2[1],py):null;if(typeof h2=='number'){px+=m_2[0];pz+=m_2[1];py=h2}}P=andando(px,pz,ang,vel,dt);P.cad.y+=py;for(const v_ of[...P.manos,...P.pies])v_.y+=py;
   const k_=1-Math.exp(-6*dt);lad+=(inerL-lad)*k_;inc+=(Math.max(-.1,Math.min(.14,(meta-vel)*.05))-inc)*k_;P.lado+=lad;P.incl+=inc}
  postura(ult=P);
  /* cámara orbital: se arrastra con el ratón o el dedo y no atraviesa paredes */
  const a=th+giro,R_=(modoP=='sec'?4.2:3.4)*zoom,cx=px-Math.sin(a)*R_*(modoP=='sec'?.35:1)+(modoP=='sec'?Math.cos(th)*R_*.9:0),cz=pz-Math.cos(a)*R_*(modoP=='sec'?.35:1)-(modoP=='sec'?Math.sin(th)*R_*.9:0),t_=cruce(px,pz,cx,cz,2),q=t_<1?Math.max(.25,t_-.1):1;
  const obj=new V(px+(cx-px)*q,py+1.55+elev*2.2,pz+(cz-pz)*q);
- if(py<-.05){obj.set(px-Math.sin(a)*2.4,py+2.15+Math.max(0,Math.min(.9,elev)),pz-Math.cos(a)*2.4);const lx=obj.x-window.inter.X,lz=obj.z-window.inter.Z,w=py>-5.9&&lz>-6?3.4:py<-12&&lz<-30?3.8:15.5;obj.x=window.inter.X+Math.max(-w,Math.min(w,lx))}if(nueva){camA.copy(camera.position);nueva=false}camA.lerp(obj,1-Math.exp(-(modoP=='sec'?3:8)*dt));
+ if(py<-.05){obj.set(px-Math.sin(a)*2.4,py+2.15+Math.max(0,Math.min(.9,elev)),pz-Math.cos(a)*2.4);const lz=window.inter.local(px,pz)[1];window.inter.encaja(obj,py>-5.9&&lz>-6?4.4:py<-12&&lz<-30?3.8:15.5)}if(nueva){camA.copy(camera.position);nueva=false}camA.lerp(obj,1-Math.exp(-(modoP=='sec'?3:8)*dt));
  camera.position.copy(camA);camera.lookAt(px,py+1.15,pz)};
 })().catch(e=>console.warn('personaje',e));

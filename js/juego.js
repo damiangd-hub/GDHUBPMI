@@ -636,7 +636,7 @@ const dp=window.delParque||(window.delParque=[]);for(let i=0;i<34;i++){const[x,z
  /* hueco real en el suelo bajo la rampa */
  scene.traverse(q=>{if(!q.isMesh||q.isInstancedMesh||!q.material.isMeshStandardMaterial)return;const m=q.material;if(m.hueco)return;m.hueco=1;
   m.onBeforeCompile=sh=>{sh.vertexShader='varying vec3 vH;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvH=(modelMatrix*vec4(position,1.)).xyz;');
-   sh.fragmentShader='varying vec3 vH;\n'+sh.fragmentShader.replace('void main() {','void main() {\nvec2 r=vH.xz-vec2(302.,-16.);float hd=dot(r,vec2(.671,.741)),ho=dot(r,vec2(-.741,.671));vec2 q=vH.xz-vec2(298.55,-10.08);float qd=dot(q,vec2(-.865,-.502)),qo=dot(q,vec2(.502,-.865));if(vH.y<.3&&vH.y>-.1&&(abs(vH.x-336.)<3.6&&abs(vH.z-95.)<6.||hd>46.&&hd<80.&&abs(ho-3.25)<2.4||abs(qo)<2.4&&qd>8.&&qd<42.))discard;')};
+   sh.fragmentShader='varying vec3 vH;\n'+sh.fragmentShader.replace('void main() {','void main() {\nvec2 r=vH.xz-vec2(302.,-16.);float hd=dot(r,vec2(.671,.741)),ho=dot(r,vec2(-.741,.671));vec2 q=vH.xz-vec2(298.55,-10.08);float qd=dot(q,vec2(-.865,-.502)),qo=dot(q,vec2(.502,-.865));if(vH.y<.3&&vH.y>-.1&&(abs(dot(vH.xz-vec2(336.,95.),vec2(-.663,-.75)))<4.95&&abs(dot(vH.xz-vec2(336.,95.),vec2(.75,-.663)))<6.||hd>46.&&hd<80.&&abs(ho-3.25)<2.4||abs(qo)<2.4&&qd>8.&&qd<42.))discard;')};
   m.customProgramCacheKey=()=>'hueco';m.needsUpdate=true});
  const G=new T.Group();G.position.set(S[0],0,S[1]);G.rotation.y=giro;scene.add(G);
  const mat=(c,x)=>std(Object.assign({color:c,roughness:.9,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-16},x));

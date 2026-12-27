@@ -17,9 +17,10 @@ for(const p of sitios)arbolZ(p[0],p[1],p[2],.9+(p[2]%5)*.08);
 for(const p of sitios)pared(p[0]-.25,p[1],p[0]+.25,p[1],4);
 /* celosía triangulada de la Intermodal */
 const cel=(rx)=>M(0xc9a988,{side:T.DoubleSide,alphaTest:.5,metalness:.3,map:tx(g=>{g.strokeStyle='#fff';g.lineWidth=13;for(let y=0;y<=256;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke()}for(let x=-256;x<=512;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x+128,256);g.moveTo(x,0);g.lineTo(x-128,256);g.stroke()}},rx,2)});
-for(const s of[-1,1]){add(new T.PlaneGeometry(15,3.2),cel(8),336,5.4,95+s*5);add(new T.PlaneGeometry(10,3.2),cel(5),336+s*7.5,5.4,95,1.571)
- for(const t of[-1,1]){add(new T.CylinderGeometry(.14,.14,7,10),M(0xb9a58e,{metalness:.4}),336+s*7,3.5,95+t*4.6);pared(336+s*7-.15,95+t*4.6,336+s*7+.15,95+t*4.6,7)}}
-add(new T.BoxGeometry(15.2,.18,10.2),M(0x8d7b68),336,7.05,95);
+{const g=Math.atan2(.75,-.663),C=Math.cos(g),N=Math.sin(g),W=(x,z)=>[336+x*C+z*N,95-x*N+z*C],pon=(geo,m,x,y,z,r=0)=>{const[a,b]=W(x,z);add(geo,m,a,y,b,g+r)};
+for(const s of[-1,1]){pon(new T.PlaneGeometry(15,3.2),cel(8),0,5.4,s*5);pon(new T.PlaneGeometry(10,3.2),cel(5),s*7.5,5.4,0,1.571)
+ for(const t of[-1,1]){pon(new T.CylinderGeometry(.14,.14,7,10),M(0xb9a58e,{metalness:.4}),s*7,3.5,t*4.6);const[x,z]=W(s*7,t*4.6);pared(x-.15,z,x+.15,z,7)}}
+pon(new T.BoxGeometry(15.2,.18,10.2),M(0x8d7b68),0,7.05,0)}
 /* balcones con barandilla en las fachadas que miran a la plaza */
 const losa=M(0xd9d0c0),reja=M(0x2e3033,{alphaTest:.5,side:T.DoubleSide,map:tx(g=>{g.fillStyle='#fff';g.fillRect(0,0,256,26);for(let x=0;x<256;x+=28)g.fillRect(x,0,7,256)},3,1)});
 for(const i of[1829,1830,1831,1832,1846,1847]){const[alt,an]=P.e[i],r=an[0];r.forEach((a,j)=>{const b=r[(j+1)%r.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<4)return;const nx=dz/L,nz=-dx/L,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if(nx*(X-mx)+nz*(Z-mz)<=0)return;
