@@ -1115,6 +1115,8 @@ function conducir(dt,gas,brk,giro,analog){
   /* a poca velocidad manda la geometría de Ackermann */
   const k=v<0?1:Math.max(0,1-Math.abs(v)/6);
   if(k){const q=Math.min(1,k*h*220),r0=v*(Math.tan(d)-Math.tan(dt_))/C.L;guin+=(r0-guin)*q;vy+=(C.b*r0+v*Math.tan(dt_)-vy)*q}
+  /* maniobrando o parado no hay deriva: solo gira si las ruedas avanzan (en parado, nada) */
+  if(Math.abs(v)<1.5){guin=v*(Math.tan(d)-Math.tan(dt_))/C.L;vy=C.b*guin+v*Math.tan(dt_);alfaD=alfaT=0}
   th+=guin*h;x+=(Math.sin(th)*v+Math.cos(th)*vy)*h;z+=(Math.cos(th)*v-Math.sin(th)*vy)*h;
  }
 }

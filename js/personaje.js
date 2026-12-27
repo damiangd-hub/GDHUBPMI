@@ -15,11 +15,11 @@ mat.onBeforeCompile=s=>{s.uniforms.uFP=uFP;s.uniforms.uMano=uMano;s.vertexShader
  if(uMano>.5&&vM>.5)discard;
  float x=abs(vR.x),y=vR.y,z=vR.z;bool brazo=vM>.5;
  float grano=fract(sin(dot(floor(vR.xy*700.),vec2(12.9,78.2)))*43758.5);
- if(brazo){if(y>1.0)c=vec3(.025,.028,.033);if(y>1.0&&y<1.03)c=vec3(.012);}
+ if(brazo){if(y>1.0)c=vec3(.79,.79,.77);if(y>1.0&&y<1.03)c=vec3(.66,.66,.64);}
  else{
-  if(y<1.515-.05*smoothstep(.0,.07,z)*(1.-smoothstep(.0,.1,x)))c=vec3(.025,.028,.033);
-  if(y>1.0&&y<1.47&&x<.045&&z>.0)c=vec3(.62,.62,.6);
-  if(y>1.0&&y<1.47&&abs(x-.047)<.004&&z>.0)c=vec3(.2);
+  if(y<1.515-.05*smoothstep(.0,.07,z)*(1.-smoothstep(.0,.1,x)))c=vec3(.79,.79,.77);
+  if(y>1.0&&y<1.47&&x<.012&&z>.0)c=vec3(.7,.7,.68);
+  if(y>1.0&&y<1.47&&abs(x-.014)<.0015&&z>.0)c=vec3(.45);
   if(y<1.0){c=vec3(.035,.075,.15)*(.85+.3*grano);if(abs(x-.012)<.002&&y>.82&&z>.0)c*=1.8;}
   if(y>.975&&y<1.01){c=vec3(.03,.018,.01);if(x<.03&&z>.0)c=vec3(.5,.45,.3);}
   float linea=1.72-.11*smoothstep(.02,-.06,z);
@@ -64,16 +64,26 @@ const suelo=(x_,y,z_)=>{const p=coch(x_,0,z_);p.y=y;return p};
 const volante=()=>OJO.clone().add(new V(0,-.24,.42));
 /* BRAZOS al volante: modelo «Arms» con los dedos ya cerrados sobre el aro (datos/modelo-brazos.js) */
 const BR=await datos('modelo-brazos'),carga=u=>{const t=new T.TextureLoader().load(u);t.anisotropy=8;return t};
-const tela=new T.MeshStandardMaterial({color:0x08090b,roughness:.9}),piel=new T.MeshStandardMaterial({map:carga(BR.d),normalMap:carga(BR.nm),roughness:.58,vertexColors:true,side:T.DoubleSide});
+const tela=new T.MeshStandardMaterial({color:0xe6e6e2,roughness:.82,side:T.DoubleSide}),piel=new T.MeshStandardMaterial({map:carga(BR.d),normalMap:carga(BR.nm),roughness:.58,vertexColors:true,side:T.DoubleSide});
 piel.map.encoding=T.LinearEncoding;
 const pielD=piel.clone();pielD.normalScale.set(-1,-1);
 const geoBrazo=s=>{const g=new T.BufferGeometry(),p=Float32Array.from(BR.p),n=Float32Array.from(BR.n),I=BR.i.slice(),col=[];
  if(s<0){for(let i=0;i<p.length;i+=3){p[i]*=-1;n[i]*=-1}for(let i=0;i<I.length;i+=3)[I[i+1],I[i+2]]=[I[i+2],I[i+1]]}
- for(const c of BR.c)col.push(c,c,c);
+ for(let i=0;i<BR.c.length;i++)col.push(1,1,1);/* sin el fundido a negro del modelo: ahí va la camisa */
  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(BR.u,2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(I);return g};
 const manos=[1,-1].map(s=>{const g=new T.Group(),m=new T.Mesh(geoBrazo(s),s>0?piel:pielD);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m);return g});
+/* camisa en el antebrazo: tubo ajustado a la malla, del codo al puño de la muñeca */
+const tubo=s=>{const P_=BR.p,Z0=-.31,Z1=-.085,N=12,L_=24,an=[];
+ for(let k=0;k<=N;k++){const z=Z0+(Z1-Z0)*k/N,S=[];for(let i=0;i<P_.length;i+=3)if(Math.abs(P_[i+2]-z)<.016)S.push([P_[i],P_[i+1]]);
+  const med=j=>(Math.min(...S.map(q=>q[j]))+Math.max(...S.map(q=>q[j])))/2,x=med(0),y=med(1);an.push({x,y,z,r:Math.max(...S.map(q=>Math.hypot(q[0]-x,q[1]-y)))+.004})}
+ an.push({...an[N],r:an[N].r+.004},{...an[N],z:Z1+.028,r:an[N].r+.002});/* puño */
+ const v=[],I=[];an.forEach((a,k)=>{for(let j=0;j<L_;j++){const t=j/L_*Math.PI*2;v.push(s*(a.x+a.r*Math.cos(t)),a.y+a.r*Math.sin(t),a.z)}
+  if(k)for(let j=0;j<L_;j++){const p=(k-1)*L_+j,q=(k-1)*L_+(j+1)%L_;if(s>0)I.push(p,q,q+L_,p,q+L_,p+L_);else I.push(p,q+L_,q,p,p+L_,q+L_)}});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(I);g.computeVertexNormals();
+ const m=new T.Mesh(g,tela);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;return m};
+manos.forEach((g,i)=>g.add(tubo(i?-1:1)));
 /* manga: une el codo con el hombro y se recoloca al girar */
-const mangas=[0,1].map(()=>{const o=new T.Mesh(new T.CylinderGeometry(.052,.043,1,16,1,false),tela);o.castShadow=true;o.frustumCulled=false;return o});
+const mangas=[0,1].map(()=>{const o=new T.Mesh(new T.CylinderGeometry(.066,.062,1,24,1,false),tela);o.castShadow=true;o.frustumCulled=false;return o});
 const arriba=new V(0,1,0);
 /* conductor sentado: manos y antebrazos siguen el giro del volante */
 function sentado(){const W=window.VOL||{c:volante(),e:new V(0,-.27,.963),r:.17,o:0},c=volante(),e=W.e;

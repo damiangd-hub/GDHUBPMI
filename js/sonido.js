@@ -18,8 +18,24 @@ function sonar(now,s,gas,brk){if(!au)return;const t=au.c.currentTime,pon=(p,v,q)
    const a=L[i-1],b=L[i+1];if(r<=q.r)w=a?Math.max(0,(r-a.r)/(q.r-a.r)):1;else w=b?Math.max(0,(b.r-r)/(b.r-q.r)):1;
    pon(q.s.playbackRate,r/q.r,.045);pon(q.g.gain,Math.sqrt(w)*vol*(corte>0?.35:1),.07)})}
  pon(au.claxon.gain,pito?.6:0,.02);
- if(ACTUAL.id=='m4')tracaM4(t,gas,r);else if(gas<.05&&au.gas>.5&&r>4000)au.petar=t+.8;au.gas=gas;
- if(ACTUAL.id!='m4'&&t<au.petar&&Math.random()<.12){disparo(au.pet[Math.random()*au.pet.length|0],.5);window.petardeo?.()}}
+ if(ACTUAL.id=='m4')tracaM4(t,gas,r);else traca(t,gas,r);au.gas=gas}
+/* petardeo propio de cada motor. min: vueltas mínimas · n: estallidos · hueco: separación (s) · tono: velocidad de la muestra
+   fin: cuánto se apaga la cola · cambio: probabilidad de petardazo al subir marcha · fuego: probabilidad de llama */
+const PETA={
+ f40:{min:4500,prob:.8,espera:.16,n:[1,3],hueco:[.14,.34],vol:.95,tono:[.68,.86],fin:.25,cambio:.7,fuego:.9},/* V8 biturbo antiguo: pocos, graves y secos, con llamarada */
+ p1:{min:4200,prob:.9,espera:.09,n:[2,5],hueco:[.06,.15],vol:.7,tono:[.95,1.15],fin:.5,cambio:.55,fuego:.6},/* V8 biturbo moderno: chasquidos cortos */
+ gt3rs:{min:3800,prob:1,espera:.12,n:[6,13],hueco:[.035,.13],vol:.32,tono:[1.25,1.6],fin:.75,cambio:.2,fuego:.08},/* bóxer atmosférico: crepitar fino y agudo */
+ aventador:{min:4000,prob:.95,espera:.08,n:[3,7],hueco:[.07,.2],vol:.75,tono:[.8,1.2],fin:.55,cambio:.9,fuego:.75,golpe:1}};/* V12: un golpe fuerte y detrás el redoble */
+const azar=([a,b])=>a+Math.random()*(b-a);
+function traca(t,gas,r){const P=PETA[ACTUAL.id];if(!P)return;
+ if(gas<.05&&au.gas>.5&&r>P.min&&Math.random()<P.prob){const f=Math.min(1,(r-P.min)/3000),n=Math.max(1,Math.round(P.n[0]+(P.n[1]-P.n[0])*(f*.7+Math.random()*.3))),q=[];
+  for(let i=0,tp=t+P.espera;i<n;i++){const jefe=P.golpe&&!i;q.push([tp,jefe?1:P.vol*(.65+.35*f)*(1-P.fin*i/n)*(.7+Math.random()*.3),jefe?.75:azar(P.tono)]);tp+=azar(P.hueco)*(1+i/n)+(jefe?.1:0)}
+  au.cola=q}
+ if(gas>.2)au.cola=[];
+ while(au.cola?.length&&t>=au.cola[0][0]){const[,v,k]=au.cola.shift();estallido(v,k,P)}}
+function estallido(v,k,P){disparo(au.pet[Math.random()*au.pet.length|0],v,k);if(Math.random()<P.fuego)window.petardeo?.()}
+function petardazoCambio(){if(!au?.pet)return;if(ACTUAL.id=='m4'){disparo(au.pet[Math.random()*3|0],.5);return window.petardeo?.()}
+ const P=PETA[ACTUAL.id];if(P&&Math.random()<P.cambio)estallido(P.vol,azar(P.tono)*.9,P)}
 function tracaM4(t,gas,r){const al=Math.random;
  if(gas<.05&&au.gas>.5&&r>2800){const f=Math.min(1,(r-2500)/3500),q=[[t+.07+al()*.05,al()*3|0,.55+.4*f]];
   if(al()<.3)q.push([t+.3,10+(al()*2|0),.35+.3*f]);
@@ -27,7 +43,7 @@ function tracaM4(t,gas,r){const al=Math.random;
   au.cola=q}
  if(gas>.2)au.cola=[];
  while(au.cola?.length&&t>=au.cola[0][0]){const[,i,v]=au.cola.shift();disparo(au.pet[i],v);window.petardeo?.()}}
-function disparo(buf,v){const o=au.c.createBufferSource(),g=au.c.createGain();o.buffer=buf;const t=au.c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);o.connect(g);g.connect(busMotor());o.start()}
+function disparo(buf,v,k){const o=au.c.createBufferSource(),g=au.c.createGain();o.buffer=buf;o.playbackRate.value=k||1;const t=au.c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);o.connect(g);g.connect(busMotor());o.start()}
 function busMotor(){if(au.motor)return au.motor;const c=au.c,e=c.createGain();au.directo=c.createGain();au.cabina=c.createGain();au.cabina.gain.value=0;
  e.connect(au.directo);au.directo.connect(au.sal);
  const filtro=(type,f,gain)=>{const n=c.createBiquadFilter();n.type=type;n.frequency.value=f;if(gain)n.gain.value=gain;return n};
@@ -37,7 +53,7 @@ function busMotor(){if(au.motor)return au.motor;const c=au.c,e=c.createGain();au
  return au.motor=e}
 function afinaSonido(id,D,base){const k={f40:{4500:1.02,5760:1.035,5664:1.018},p1:{1100:1.037,3100:.92,6100:.91,7500:.91}}[id];
  for(const l of['on','off']){if(k)D[l]=D[l].map(([r,b,n])=>[Math.round(r*(k[r]||1)),b,n]);if(id=='m4')D[l]=D[l].concat(base[l].filter(q=>q[0]>3000))}return D}
-async function cargarSonido(){const base=await datos('sonido'),D=afinaSonido(ACTUAL.id,Object.assign({},base,ACTUAL.sonido?await datos(ACTUAL.sonido):{}),base),c=au.c;au.rpm=CAR.ralenti||950;au.gas=0;au.petar=0;
+async function cargarSonido(){const base=await datos('sonido'),D=afinaSonido(ACTUAL.id,Object.assign({},base,ACTUAL.sonido?await datos(ACTUAL.sonido):{}),base),c=au.c;au.rpm=CAR.ralenti||950;au.gas=0;au.cola=[];
  const dec=b=>c.decodeAudioData(Uint8Array.from(atob(b),x=>x.charCodeAt(0)).buffer);
  const bucle=(buf,dest,n)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;s.connect(g);g.connect(dest||au.sal);if(n){s.loopStart=.1;s.loopEnd=.1+n}s.start(0,n?.1:0);return{s,g}};
  for(const l of['on','off'])au[l]=await Promise.all(D[l].map(async([r,b,n])=>Object.assign(bucle(await dec(b),busMotor(),n),{r})));

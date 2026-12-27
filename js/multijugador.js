@@ -207,7 +207,7 @@ g.position.set(0,.015,E_.bocas[0][2]-E_.largo*.6);g.scale.set(E_.suelo*f,1,E_.su
 window.petardeo=()=>{pum++;llama(coche,ACTUAL.id)};
 let marAnt=0,antes_=performance.now();
 (function arder(now){requestAnimationFrame(arder);const dt=Math.min(.05,Math.max(0,now-antes_)/1000);antes_=now;
-if(mar>marAnt&&rpm>4500&&au?.gas>.5){window.petardeo();if(ACTUAL.id=='m4'&&au.pet)disparo(au.pet[Math.random()*3|0],.5)}marAnt=mar;
+if(mar>marAnt&&rpm>4500&&au?.gas>.5)petardazoCambio();marAnt=mar;
 for(let i=llamas.length-1;i>=0;i--){const q=llamas[i];q.t+=dt;const r=q.t/q.vida;
 if(r>=1){q.o.parent?.remove(q.o);q.o.material.dispose();llamas.splice(i,1);continue}
 q.tick(r,dt)}})(antes_);
