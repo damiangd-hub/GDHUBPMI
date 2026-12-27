@@ -14,12 +14,18 @@ for(const t of['keydown','keyup','keypress'])addEventListener(t,e=>{if(window.co
 (()=>{const g=navigator.getGamepads;if(!g)return;try{Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>{if(window.control=='teclado')return[];try{return g.call(navigator)}catch(e){return[]}}})}catch(e){}})();</script>
 <script>const DIST_DETALLE=450; /* m: distancia para ocultar balcones y azoteas */</script>
 <!-- ===== LÍMITE DE TAMAÑO: este archivo NO debe superar 25 MB. Comprobarlo tras cada cambio. ===== -->
-<script src="js/extra1.js"></script>
+<script>/* cualquier error se ve en pantalla, sin abrir F12 */
+window.VERSION='v6';
+window.fallo=e=>{let c=document.getElementById('fallo');if(!c){c=document.createElement('div');c.id='fallo';c.style.cssText='position:fixed;left:10px;right:10px;bottom:45%;z-index:99999;background:#b3141c;color:#fff;font:14px monospace;padding:10px;user-select:text;white-space:pre-wrap';(document.body||document.documentElement).appendChild(c)}
+ const t=VERSION+' · '+(e&&e.stack?e.stack.split('\n').slice(0,3).join('\n'):e);if(!c.textContent){c.textContent=t;console.error(e)}};
+addEventListener('error',e=>e.message&&fallo(e.error&&e.error.stack?e.error:e.message+' '+e.filename+':'+e.lineno));
+addEventListener('unhandledrejection',e=>/coches|juego|graficos|ajustes/.test(e.reason&&e.reason.stack||'')&&fallo(e.reason));</script>
+<script src="js/extra1.js?v=6"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Ruta Ibérica: Palma de Mallorca</title>
 <meta name="claude:search" content="Juego 3D de conducción de un deportivo por el centro de Palma de Mallorca, con datos de OpenStreetMap, con teclado o botones táctiles, cámaras y vista interior.">
-<link rel="stylesheet" href="css/estilo1.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&display=swap">
-<link rel="stylesheet" href="css/estilo2.css"><link rel="stylesheet" href="css/estilo3.css"></head><body>
+<link rel="stylesheet" href="css/estilo1.css?v=6"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&display=swap">
+<link rel="stylesheet" href="css/estilo2.css?v=6"><link rel="stylesheet" href="css/estilo3.css?v=6"></head><body>
 <div id="mapa"><canvas id="gps" width="540" height="300"></canvas></div>
 <div id="carga" aria-label="Cargando"></div>
 <div class="p" id="hud"><div class="f"><div><span id="vel">0</span> km/h</div><span id="gear">D</span><div id="lim">80</div></div>
@@ -51,20 +57,20 @@ if(matchMedia('(hover:none) and (pointer:coarse)').matches||/Android|iPhone|iPad
 
 
 
-<script src="js/coches.js"></script>
-<script src="js/gps-mapa.js"></script>
-<script src="js/sonido.js"></script>
-<script src="js/panel.js"></script>
-<script src="js/juego.js"></script><canvas id="evo" width="1320" height="200" role="img" aria-label="Cuadro de instrumentos"></canvas>
-<script src="js/graficos.js"></script>
-<script src="js/extra2.js"></script>
-<script src="js/ajustes.js"></script>
-<script src="js/gps.js"></script>
-<link rel="stylesheet" href="css/estilo4.css" id="movil-css">
-<script id="movil-js" src="js/movil-js.js"></script>
-<link rel="stylesheet" href="css/estilo5.css" id="pro">
-<script src="js/extra3.js"></script>
-<script type="module" id="multijugador" src="js/multijugador.js"></script>
+<script src="js/coches.js?v=6"></script>
+<script src="js/gps-mapa.js?v=6"></script>
+<script src="js/sonido.js?v=6"></script>
+<script src="js/panel.js?v=6"></script>
+<script src="js/juego.js?v=6"></script><canvas id="evo" width="1320" height="200" role="img" aria-label="Cuadro de instrumentos"></canvas>
+<script src="js/graficos.js?v=6"></script>
+<script src="js/extra2.js?v=6"></script>
+<script src="js/ajustes.js?v=6"></script>
+<script src="js/gps.js?v=6"></script>
+<link rel="stylesheet" href="css/estilo4.css?v=6" id="movil-css">
+<script id="movil-js" src="js/movil-js.js?v=6"></script>
+<link rel="stylesheet" href="css/estilo5.css?v=6" id="pro">
+<script src="js/extra3.js?v=6"></script>
+<script type="module" id="multijugador" src="js/multijugador.js?v=6"></script>
 <style>input,select,textarea{font-size:16px!important}</style>
 <script>
 /* sin zoom de página: iOS ignora user-scalable=no */
@@ -72,9 +78,9 @@ for(const t of['gesturestart','gesturechange','gestureend','dblclick'])document.
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 document.addEventListener('focusout',()=>setTimeout(()=>scrollTo(0,0),50));
 </script>
-<script src="js/extra4.js"></script>
+<script src="js/extra4.js?v=6"></script>
 
-<link rel="stylesheet" href="css/estilo6.css">
-<script src="js/personaje.js"></script>
-<link rel="stylesheet" href="css/estilo7.css" id="botones">
+<link rel="stylesheet" href="css/estilo6.css?v=6">
+<script src="js/personaje.js?v=6"></script>
+<link rel="stylesheet" href="css/estilo7.css?v=6" id="botones">
 </body></html>

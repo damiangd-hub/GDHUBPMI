@@ -1320,8 +1320,12 @@ function desliza([px,pz,pt],now){
  for(const atras of[0,.05,.12])for(const a of[.05,-.05,.1,-.1]){th=pt+a;const r=atras*(Math.sign(v)||1);x=px-Math.sin(pt)*r;z=pz-Math.cos(pt)*r;
   if(!choca()){v*=.5;return}}
  x=px;z=pz;th=pt;v=0}
-function tick(now){
- const foco=document.hasFocus();if(!foco&&now-last<30){requestAnimationFrame(tick);return}
+/* un fallo en un paso no puede congelar la imagen: se muestra en pantalla y se sigue dibujando */
+function tick(now){requestAnimationFrame(tick);
+ try{if(paso(now)===false)return}catch(e){fallo(e)}
+ try{R.render(scene,camera)}catch(e){fallo(e)}}
+function paso(now){
+ const foco=document.hasFocus();if(!foco&&now-last<30)return false;
  const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;
  let s=Math.abs(v);
  const w=leer(),_e=window.entrada=w,gas=window.apie?0:Math.max(k.gas?1:0,w?w.gas:0),brk=window.apie?0:Math.max(k.brk?1:0,w?w.brk:0);
@@ -1372,5 +1376,5 @@ function tick(now){
  g.setTransform(-c,-q,q,-c,270,210);g.drawImage(lienzo,-P.r-x,-P.r-z,2*P.r,2*P.r);window.gpsDibuja&&gpsDibuja(g,x,z,3);
  g.setTransform(1,0,0,1,270,210);g.fillStyle='#ffb000';g.beginPath();g.moveTo(0,-20);g.lineTo(13,14);g.lineTo(0,7);g.lineTo(-13,14);g.fill();if(grande)mapaGrande(g)}}
  if(!foco){fpsN=0;fpsT=now}else{fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<35?Math.max(Math.min(MOVIL?1.25:1,devicePixelRatio),pr-.25):fps>56?Math.min(pr+.25,devicePixelRatio,2):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
- pintaRetro();R.render(scene,camera);requestAnimationFrame(tick)}
+ pintaRetro()}
 requestAnimationFrame(tick);
