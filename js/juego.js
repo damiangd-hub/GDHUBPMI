@@ -238,6 +238,8 @@ let fachada;
  const estacion=mt(tex(512,512,(g,w,h)=>{ruido('#eeeae0',8000)(g,w,h);g.fillStyle='#d29a4c';g.fillRect(0,0,22,h);g.fillRect(w-22,0,22,h);g.fillRect(0,h-40,w,40);for(let j=0;j<2;j++){const y=j*256;g.fillStyle='#f1e6cf';g.fillRect(0,y,w,14);for(let x=64;x<w;x+=128){g.fillStyle='#f1e6cf';g.beginPath();g.arc(x,y+100,46,Math.PI,0);g.lineTo(x+46,y+232);g.lineTo(x-46,y+232);g.fill();g.fillStyle='#24343f';g.beginPath();g.arc(x,y+100,34,Math.PI,0);g.lineTo(x+34,y+224);g.lineTo(x-34,y+224);g.fill();g.fillStyle='#4a6b4f';g.fillRect(x-2,y+68,4,156);g.fillRect(x-34,y+120,68,4);g.fillRect(x-34,y+170,68,4)}g.fillStyle='#b8863f';for(let x=0;x<w;x+=128)g.fillRect(x-9,y+14,18,242)}}),0);
  window.moderna=moderna;
 for(const i of[972,1694,1900])P.e[i][0]=15.5; /* PB+4 según Street View */
+for(const[i,h]of[[1829,18.6],[1830,21.7],[1831,21.7],[1832,18.6],[1876,31]])P.e[i][0]=h; /* Plaça d’Espanya */
+for(const[i,h]of[[21,31],[394,28],[45,27],[40,24.8]])P.e[i][0]=h; /* Avingudes x Aragó */
  P.e.forEach(([alt,an],n)=>{const col=TONOS[(n*5+(n>>3))%8];
   an.forEach((r,h)=>{let s=0;r.forEach((a,i)=>{const b=r[(i+1)%r.length];s+=a[0]*b[1]-b[0]*a[1]});if((s<0)!=(h>0))r.reverse();
    let u=(n%4)/4;r.forEach((a,i)=>{const b=r[(i+1)%r.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)return;
