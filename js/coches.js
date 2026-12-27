@@ -200,3 +200,14 @@ function humear(dt){const f=Math.max(patina,Math.min(1,(derrape-.11)*7));
    p.o.position.set(x+l*c-1.3*q+(Math.random()-.5)*.3,.3,z-l*q-1.3*c+(Math.random()-.5)*.3);p.o.material.rotation=Math.random()*6.3;p.o.visible=true}}}
  for(const p of humos){if(!p.o.visible)continue;p.t+=dt;const e=p.t/2.6;if(e>=1){p.o.visible=false;continue}
   p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*(.35+e*.5);p.o.scale.setScalar(.8+4*Math.sqrt(e));p.o.material.opacity=.92*Math.min(1,p.f+.35)*(1-e*e)}}
+/* online: se encienden las lentes del propio modelo, igual que en tu coche */
+function lentesRival(auto,id){const R_=REAL[id],lista=[],mallas=[];auto.traverse(o=>{const d=o.isMesh&&o.userData.d;if(d&&d.lz&&(!R_||d.luz||!d.at&&(d.bl||d.map==(R_.led?11:24))))mallas.push(o)});
+ for(const o of mallas){const g=o.userData.d.lz,m=o.material=o.material.clone();m.toneMapped=false;m.emissiveMap=null;m.emissive.setHex(0);
+  const geo=o.geometry.clone(),P=geo.attributes.position,N=geo.attributes.normal,k=N.normalized?32767:1;
+  for(let i=0;i<P.count;i++)P.setXYZ(i,P.getX(i)+N.getX(i)/k*.004,P.getY(i)+N.getY(i)/k*.004,P.getZ(i)+N.getZ(i)/k*.004);
+  const piel=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false}));
+  piel.visible=false;o.add(piel);lista.push([g,m,piel])}
+ return lista}
+function enciendeRival(lista,niv,alta,inter,freno,on){const izq=on&&(inter==1||inter==2),der=on&&(inter==-1||inter==2),stop=freno?1:niv?.28:0,largas=alta?1:0,cortas=niv==2||alta?.9:0;
+ for(const[g,m,piel]of lista){const[c,n]=/TL_TURN_LR|HL_TURN_LF/.test(g)?[0xff7000,izq?1:0]:/TL_TURN_RR|HL_TURN_RF/.test(g)?[0xff7000,der?1:0]:/BRAKE/.test(g)?[0xff0500,stop]:g=='STOP3'?[0xff0500,freno?1:0]:g=='EXT_HL_HB'?[0xffffff,largas]:g=='EXT_HL_LB'?[0xfff1d8,cortas]:[0,0];
+  m.emissive.setHex(c);m.emissiveIntensity=n;piel.material.color.setHex(c);piel.material.opacity=.55*n;piel.visible=n>.02}}

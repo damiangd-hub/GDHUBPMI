@@ -126,11 +126,11 @@ if(q.tag=='oculto'||(id=='gt3rs'&&q.map==18&&q.v==34))continue;
 const g=new THREE.BufferGeometry(),n=new Uint16Array(B,q.o[0],q.v*3),P=new Float32Array(q.v*3);for(let i=0;i<P.length;i++)P[i]=q.mn[i%3]+n[i]*q.sc[i%3];
 g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int16Array(B,q.o[1],q.v*3),3,true));
 g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(B,q.o[2],q.v*2),2));g.setIndex(new THREE.BufferAttribute(new Uint32Array(B,q.o[3],q.i),1));
-const m=new THREE.MeshStandardMaterial({map:q.map<0?null:maps[q.map],color:new THREE.Color().fromArray(q.c),side:THREE.DoubleSide,metalness:q.me,roughness:q.r,envMap:typeof env!='undefined'?env:null});
+const m=new THREE[q.pa?'MeshPhysicalMaterial':'MeshStandardMaterial']({...(q.pa?{clearcoat:1,clearcoatRoughness:.03}:{}),envMapIntensity:q.pa?1.45:q.me>.5?1.3:1,map:q.map<0?null:maps[q.map],color:new THREE.Color().fromArray(q.c),side:THREE.DoubleSide,metalness:q.me,roughness:q.r,envMap:typeof env!='undefined'?env:null});
 if(q.nm>=0)m.normalMap=maps[q.nm];if(q.at)m.alphaTest=.5;
 if(q.bl){m.transparent=true;m.depthWrite=false;if(q.gl)m.opacity=Math.max(q.op,.15)}
 if(q.pa)m.name='pintura';
-const o=new THREE.Mesh(g,m);o.castShadow=q.sh;
+const o=new THREE.Mesh(g,m);o.castShadow=q.sh;o.userData.d=q;if(m.map)m.map.anisotropy=8;
 (q.g.startsWith('CAL_')?piezas['WHEEL_'+q.g.slice(4)].parent:piezas[q.g]||piezas.body).add(o)}
 return raiz}
 async function vestir(p){
