@@ -632,8 +632,7 @@ const dp=window.delParque||(window.delParque=[]);for(let i=0;i<34;i++){const[x,z
    m.position.set(mx+nx*.55,alt/2,mz+nz*.55);m.rotation.y=Math.atan2(nx,nz);m.receiveShadow=true;scene.add(m);
    if(i>=907&&nx>.6&&L>3)for(let y=4.4;y<alt-2;y+=3.2){const v=new T.Mesh(new T.BoxGeometry(L*.94,.16,.9),std({color:i==909?0xe6dfd0:0x8f867a,roughness:.8}));v.position.set(mx+nx*.95,y,mz+nz*.95);v.rotation.y=Math.atan2(nx,nz);v.castShadow=true;scene.add(v)}
    if(nz<0&&(!mejor||L>mejor.L))mejor={L,mx,mz,nx,nz}});
-  if(i==226&&mejor){const{L,mx,mz,nx,nz}=mejor,m=new T.Mesh(new T.PlaneGeometry(L*.96,3.2),new T.MeshBasicMaterial({map:tex(1024,128,(g,w,h)=>{g.fillStyle='#23282d';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='700 92px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('CaixaBank',w/2,h/2)})}));
-   m.position.set(mx+nx*.7,alt-1.8,mz+nz*.7);m.rotation.y=Math.atan2(nx,nz);scene.add(m)}}}
+  if(i==226&&mejor)window.rtxTorre=Object.assign({alt},mejor)}}
 /* AVENIDA FRENTE A LA ESTACIÓN: mediana, rampa de aparcamiento, paso ciclista y paradas */
 {const S=[302,-16],ux=.671,uz=.741,giro=Math.atan2(ux,uz),CO=3.25,W=(o,d)=>[S[0]+ux*d-uz*o,S[1]+uz*d+ux*o];
  /* hueco real en el suelo bajo la rampa */
