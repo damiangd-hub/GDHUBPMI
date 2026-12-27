@@ -12,7 +12,7 @@ const mat=new T.MeshStandardMaterial({roughness:.82,skinning:true}),uFP={value:0
 mat.onBeforeCompile=s=>{s.uniforms.uFP=uFP;s.uniforms.uMano=uMano;s.vertexShader='attribute float manga;varying vec3 vR;varying float vM;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=position;vM=manga;');
  s.fragmentShader='uniform float uMano;uniform float uFP;varying vec3 vR;varying float vM;\n'+s.fragmentShader.replace('#include <color_fragment>',`
  vec3 piel=vec3(.55,.33,.23),c=piel;if(uFP>.5&&vM<.5)discard;
- if(uMano>.5&&vM>.5&&vR.y<.968)discard;
+ if(uMano>.5&&vM>.5)discard;
  float x=abs(vR.x),y=vR.y,z=vR.z;bool brazo=vM>.5;
  float grano=fract(sin(dot(floor(vR.xy*700.),vec2(12.9,78.2)))*43758.5);
  if(brazo){if(y>1.0)c=vec3(.025,.028,.033);if(y>1.0&&y<1.03)c=vec3(.012);}
@@ -62,37 +62,30 @@ const tec={},camA=new V(),html=document.documentElement;
 const coch=(x_,y,z_)=>{const c=window.carroc;return c.localToWorld(new V(x_,y,z_))};
 const suelo=(x_,y,z_)=>{const p=coch(x_,0,z_);p.y=y;return p};
 const volante=()=>OJO.clone().add(new V(0,-.24,.42));
-/* MANOS al volante: falanges curvadas alrededor del aro, a las 9 y cuarto */
-const piel=new T.MeshStandardMaterial({roughness:.62});piel.color.setRGB(.55,.33,.23);
-const unaM=new T.MeshStandardMaterial({roughness:.35});unaM.color.setRGB(.62,.38,.31);
-const manos=[new T.Group(),new T.Group()],muneca=[new V(),new V()];let volR='';
-function bola(g,p,r,m=piel){const o=new T.Mesh(new T.SphereGeometry(r,12,9),m);o.position.copy(p);g.add(o);return o}
-/* tubo liso de grosor variable (dedos, metacarpo y muñeca) */
-function dedo(g,pts,radios){const c=new T.CatmullRomCurve3(pts),N=24,L=10,geo=new T.TubeGeometry(c,N,1,L,false),q=geo.attributes.position,p=new V();
- const rad=u=>{const x=u*(radios.length-1),i=Math.min(radios.length-2,x|0);return radios[i]+(radios[i+1]-radios[i])*(x-i)};
- for(let i=0;i<=N;i++){const o=c.getPointAt(i/N),r=rad(i/N);for(let j=0;j<=L;j++){const k=i*(L+1)+j;p.fromBufferAttribute(q,k).sub(o).multiplyScalar(r).add(o);q.setXYZ(k,p.x,p.y,p.z)}}
- geo.computeVertexNormals();const m=new T.Mesh(geo,piel);m.castShadow=true;g.add(m);bola(g,pts[0],radios[0]);bola(g,pts[pts.length-1],radios[radios.length-1])}
-function montaManos(W){manos.forEach((g,i)=>{const s=i?-1:1,b=.14,X=new V(1,0,0),a=W.e.clone().negate(),u=new V(0,1,0).addScaledVector(W.e,-W.e.y).normalize(),
-  n=X.clone().multiplyScalar(s*Math.cos(b)).addScaledVector(u,Math.sin(b)),t=X.clone().multiplyScalar(-s*Math.sin(b)).addScaledVector(u,Math.cos(b));
- /* f: grados alrededor de la sección del aro (0 fuera, 90 hacia el conductor); k: a lo largo del aro */
- const P=(f,rr,k)=>n.clone().multiplyScalar(W.r+rr*Math.cos(f*Math.PI/180)).addScaledVector(a,W.o+rr*Math.sin(f*Math.PI/180)).addScaledVector(t,k);
- g.children.forEach(o=>o.geometry.dispose());g.clear();
- const m=P(48,.066,-.072);muneca[i].copy(m);
- [[.028,.0105,0],[.0095,.011,0],[-.009,.0105,6],[-.026,.0092,22]].forEach(([k,r,d])=>{
-  const nud=P(12,.019+r*1.25,k);
-  dedo(g,[m.clone().addScaledVector(t,k*.35),nud.clone().lerp(m,.5).addScaledVector(n,.003),nud],[.021,.015,r*1.15]);
-  dedo(g,[nud,P(-42,.02+r,k),P(-95,.019+r,k*.96),P(-145+d,.018+r,k*.92)],[r*1.12,r,r*.95,r*.78])});
- /* pulgar apoyado por dentro del aro, apuntando hacia arriba */
- const base=P(68,.047,-.032),med=P(125,.036,-.004),fin=P(150,.031,.038);
- dedo(g,[m,base,med],[.022,.018,.0135]);dedo(g,[med,P(142,.033,.018),fin],[.0135,.012,.0095]);
- const una=bola(g,fin.clone().addScaledVector(a,.0075).addScaledVector(t,-.006),.0065,unaM);una.scale.set(1,1.3,.6);
- /* muñeca que entra en la manga */
- dedo(g,[m,m.clone().addScaledVector(a,.035).addScaledVector(t,-.04).addScaledVector(n,.006)],[.027,.029])})}
+/* BRAZOS al volante: modelo «Arms» con los dedos ya cerrados sobre el aro (datos/modelo-brazos.js) */
+const BR=await datos('modelo-brazos'),carga=u=>{const t=new T.TextureLoader().load(u);t.anisotropy=8;return t};
+const tela=new T.MeshStandardMaterial({color:0x08090b,roughness:.9}),piel=new T.MeshStandardMaterial({map:carga(BR.d),normalMap:carga(BR.nm),roughness:.58,vertexColors:true,side:T.DoubleSide});
+piel.map.encoding=T.LinearEncoding;
+const pielD=piel.clone();pielD.normalScale.set(-1,-1);
+const geoBrazo=s=>{const g=new T.BufferGeometry(),p=Float32Array.from(BR.p),n=Float32Array.from(BR.n),I=BR.i.slice(),col=[];
+ if(s<0){for(let i=0;i<p.length;i+=3){p[i]*=-1;n[i]*=-1}for(let i=0;i<I.length;i+=3)[I[i+1],I[i+2]]=[I[i+2],I[i+1]]}
+ for(const c of BR.c)col.push(c,c,c);
+ g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(BR.u,2));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setIndex(I);return g};
+const manos=[1,-1].map(s=>{const g=new T.Group(),m=new T.Mesh(geoBrazo(s),s>0?piel:pielD);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m);return g});
+/* manga: une el codo con el hombro y se recoloca al girar */
+const mangas=[0,1].map(()=>{const o=new T.Mesh(new T.CylinderGeometry(.052,.043,1,16,1,false),tela);o.castShadow=true;o.frustumCulled=false;return o});
+const arriba=new V(0,1,0);
 /* conductor sentado: manos y antebrazos siguen el giro del volante */
-function sentado(){const W=window.VOL||{c:volante(),e:new V(0,-.3,.954),r:.17,o:0},c=volante(),clave=W.r.toFixed(3)+W.o.toFixed(3)+W.e.y.toFixed(3);
- if(clave!==volR){volR=clave;montaManos(W)}
- const q=new Q().setFromAxisAngle(W.e,Math.max(-1.3,Math.min(1.3,-d*CAR.relacion)));
- const mano=i=>{const g=manos[i];if(g.parent!==window.carroc)window.carroc.add(g);g.position.copy(W.c);g.quaternion.copy(q);const p=muneca[i].clone().applyQuaternion(q).add(W.c);return coch(p.x,p.y,p.z)};
+function sentado(){const W=window.VOL||{c:volante(),e:new V(0,-.27,.963),r:.17,o:0},c=volante(),e=W.e;
+ const q=new Q().setFromAxisAngle(e,Math.max(-1.3,Math.min(1.3,-d*CAR.relacion)));
+ const u=new V(0,1,0).addScaledVector(e,-e.y).normalize();
+ const mano=i=>{const s_=i?-1:1,g=manos[i],mg=mangas[i];if(g.parent!==window.carroc)window.carroc.add(g,mg);
+  /* el punto de agarre sigue el radio y el fondo de cada volante */
+  const apoyo=new V(s_*Math.cos(.14),0,0).addScaledVector(u,Math.sin(.14)).multiplyScalar(W.r).addScaledVector(e,-W.o).applyQuaternion(q).add(W.c);
+  g.position.copy(apoyo);g.quaternion.copy(q);
+  const codo=new V(BR.codo[0]*s_,BR.codo[1],BR.codo[2]).applyQuaternion(q).add(apoyo),hombro=OJO.clone().add(new V(s_*.22,-.27,-.14)),v_=hombro.clone().sub(codo),L=v_.length();
+  mg.position.copy(codo).addScaledVector(v_,.5);mg.scale.set(1,L+.03,1);mg.quaternion.setFromUnitVectors(arriba,v_.divideScalar(L));
+  const m=apoyo.clone().add(new V(0,-.03,-.08));return coch(m.x,m.y,m.z)};
  const cy=c.y-.42,cz=c.z-.37;
  return{cad:coch(c.x,cy,cz),yaw:th,incl:-.3,tors:0,lado:0,vol:1,manos:[mano(0),mano(1)],pies:[coch(c.x+.12,Math.max(.14,cy-.14),cz+.7),coch(c.x-.12,Math.max(.14,cy-.14),cz+.72)],punta:[-.3,-.3]}}
 function dePie(x_,z_,yaw){const f=new V(Math.sin(yaw),0,Math.cos(yaw)),l=new V(f.z,0,-f.x),p=new V(x_,0,z_),en=(s,y,a)=>p.clone().addScaledVector(l,s).addScaledVector(f,a).setY(y);
@@ -173,7 +166,7 @@ function remotos(dt){const J=window.peers;if(!J)return;const k=1-Math.exp(-14*dt
 /* se llama cada fotograma desde el bucle del juego */
 window.persona=(dt,w)=>{if(!window.carroc)return;window.carroc.updateWorldMatrix(true,false);
  const pad=[...(navigator.getGamepads?.()||[])].find(Boolean),pb=!!pad?.buttons[1]?.pressed;if(pb&&!antesPad)alternar();antesPad=pb;
- malla.visible=true;remotos(dt);uFP.value=interior&&modoP=='coche'?1:0;uMano.value=modoP=='coche'?1:0;manos.forEach(g=>g.visible=modoP=='coche');mat.transparent=!!uFP.value;/* así se dibuja el último: si borra la profundidad antes que lo transparente, esto se ve a través de las paredes */
+ malla.visible=true;remotos(dt);uFP.value=interior&&modoP=='coche'?1:0;uMano.value=modoP=='coche'?1:0;manos.concat(mangas).forEach(g=>g.visible=modoP=='coche');mat.transparent=!!uFP.value;/* así se dibuja el último: si borra la profundidad antes que lo transparente, esto se ve a través de las paredes */
  if(window.apie)interior=false;
  boton.hidden=modoP=='sec'||(modoP=='coche'?Math.abs(v)>.6:Math.hypot(px-x,pz-z)>4);let tx=modoP=='coche'?'Bajar del coche':'Subir al coche';if(!html.classList.contains('movil'))tx+=modoP=='coche'?' (B)':' (F)';if(boton.textContent!==tx)boton.textContent=tx;
  st_.style.display=cr.style.display=modoP=='pie'?'':'none';
