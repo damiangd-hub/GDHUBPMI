@@ -313,10 +313,10 @@ for(const[i,h]of[[21,31],[394,28],[45,27],[40,24.8]])P.e[i][0]=h; /* Avingudes x
   const tramos=[];for(const v_ of P.via)for(let i=1;i<v_.length;i++){const a=v_[i-1],b=v_[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L>.5&&Math.abs(a[0])<P.r&&Math.abs(a[1])<P.r)tramos.push([a,b,L,Math.atan2(b[0]-a[0],b[1]-a[1])])}
   const inst=(geo,m_,lista)=>{const im=new T.InstancedMesh(geo,m_,lista.length),o=new T.Object3D();lista.forEach(([x_,z_,g_,sz],i)=>{o.position.set(x_,.07,z_);o.rotation.y=g_;o.scale.z=sz;o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.frustumCulled=false;scene.add(im)};
   const rieles=[],trav=[];for(const[a,b,L,g_]of tramos){for(const q of[-.46,.46])rieles.push([(a[0]+b[0])/2+Math.cos(g_)*q,(a[1]+b[1])/2-Math.sin(g_)*q,g_,L]);for(let d_=0;d_<L;d_+=.8)trav.push([a[0]+(b[0]-a[0])*d_/L,a[1]+(b[1]-a[1])*d_/L,g_,1])}
-  inst(new T.BoxGeometry(.09,.1,1),metal,rieles);inst(new T.BoxGeometry(1.5,.04,.22),madera,trav);
+  /* raíles y traviesas: ahora en vias.js */
   /* tren histórico parado junto al andén (sobre el tramo largo más cercano) */
   const cerca=tramos.filter(t=>t[2]>9).sort((p_,q)=>Math.hypot(p_[0][0]-345,p_[0][1]-160)-Math.hypot(q[0][0]-345,q[0][1]-160))[0];
-  if(cerca){const[a,b,L,g_]=cerca,n=Math.max(1,Math.min(3,Math.floor(L/9.5)));for(let i=0;i<n;i++){const t=(i*9.5+4.8)/L,V=new T.Group();V.position.set(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t);V.rotation.y=g_;scene.add(V);
+  if(0){const[a,b,L,g_]=cerca,n=Math.max(1,Math.min(3,Math.floor(L/9.5)));for(let i=0;i<n;i++){const t=(i*9.5+4.8)/L,V=new T.Group();V.position.set(a[0]+(b[0]-a[0])*t,0,a[1]+(b[1]-a[1])*t);V.rotation.y=g_;scene.add(V);
      box(V,2.3,.35,8.8,metal,0,.75,0);box(V,2.4,1.2,8.4,madera,0,1.5,0);box(V,2.2,1,8,cristal,0,2.6,0);for(let z_=-4;z_<=4;z_+=1.14)box(V,2.42,1,.16,madera,0,2.6,z_);box(V,2.5,.28,8.7,piedra,0,3.24,0);box(V,2.44,.08,8.45,latón,0,2.12,0);
      for(const x_ of[-.8,.8])for(const z_ of[-3.2,-2.2,2.2,3.2])cil(V,.4,.18,metal,x_,.45,z_,'x');
      const c_=Math.cos(g_),s_=Math.sin(g_),E_=(u,w)=>[V.position.x+u*c_+w*s_,V.position.z-u*s_+w*c_],q=[E_(-1.2,-4.4),E_(1.2,-4.4),E_(1.2,4.4),E_(-1.2,4.4)];q.forEach((e,j)=>pared(...e,...q[(j+1)%4],3.3))}}
