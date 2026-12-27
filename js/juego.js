@@ -1251,6 +1251,7 @@ Object.assign(CAR,ACTUAL.car);
  document.getElementById('menu').prepend(l)}
 (async()=>{const D=await datos(ACTUAL.modelo),bin=atob(D.z),u8=Uint8Array.from(bin,c=>c.charCodeAt(0));
  const B=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+ window.VIDRIOS=D.retro||null;
  const maps=D.maps.map(src=>{const t=new T.TextureLoader().load(src);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t});
  const piezas={body:new T.Group()},giran=[],pintura=[];
  const SKINS=window.SKINS=[['Blanco',0xffffff],['Rojo',0xff0004],['Amarillo Racing',0xffd000],['Azul Shark',0x1047c9],['Plata GT',0xb8bcc6],['Gris GT',0x504f55],['Azul Dolomita',0x8d99b5],['Verde Racing',0x008c34],['Ultravioleta',0x0f0026],['Negro',0x050505]];

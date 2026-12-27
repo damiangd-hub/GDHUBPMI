@@ -173,7 +173,13 @@ function creaRetro(){const C=RETRO[ACTUAL.id],W=MOVIL?384:640,H=W*3/8,rt=new T.W
  const cam=new T.PerspectiveCamera(38,8/3,.3,180),vidrio=new T.MeshBasicMaterial({map:rt.texture,color:0xd8dee4,side:T.DoubleSide,toneMapped:false,fog:false}),
   marco=new T.MeshStandardMaterial({color:0x0b0c0e,roughness:.35,metalness:.4,side:T.DoubleSide});
  const lista=[];
- for(const[lado,d,u]of[[1,C.L,.8],[-1,C.L,.2],[0,C.C,.5]]){const h=d.h.map(p=>[lado<0?-p[0]:p[0],p[1]]),[a,b,c]=d.z,za=(x,y)=>(lado<0?-a:a)*x+b*y+c;
+ for(const[lado,d,u]of[[1,C.L,.8],[-1,C.L,.2],[0,C.C,.5]]){const V_=window.VIDRIOS&&window.VIDRIOS[lado>0?'L':lado<0?'R':'C'];
+  if(V_){ /* la imagen va sobre el cristal real del modelo, sin marco añadido */
+   const eje=i=>V_.filter((_,k)=>k%3==i),min=a=>a.reduce((x,y)=>Math.min(x,y)),max=a=>a.reduce((x,y)=>Math.max(x,y)),[X,Y,Z]=[0,1,2].map(eje),
+    x0=min(X),w=max(X)-x0,y0=min(Y),al=max(Y)-y0,c=[x0+w/2,y0+al/2,(min(Z)+max(Z))/2];let du=lado?.38:.66,dv=du*8/3*al/w;if(dv>.9){du*=.9/dv;dv=.9}
+   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(V_,3));geo.setAttribute('uv',new T.Float32BufferAttribute(X.flatMap((x,i)=>[u+((x-c[0])/w)*du,.5+((Y[i]-c[1])/al)*dv]),2));
+   const g=new T.Group();g.add(new T.Mesh(geo,vidrio));window.carroc.add(g);lista.push({g,lado,c,puesto:!lado});continue}
+  const h=d.h.map(p=>[lado<0?-p[0]:p[0],p[1]]),[a,b,c]=d.z,za=(x,y)=>(lado<0?-a:a)*x+b*y+c;
   const xs=h.map(p=>p[0]),ys=h.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,al=Math.max(...ys)-y0,cx=x0+w/2,cy=y0+al/2;
   let du=lado?.38:.66,dv=du*8/3*al/w;if(dv>.9){du*=.9/dv;dv=.9}
   const V=[cx,cy,za(cx,cy)],U=[u,.5],I=[],M=[],J=[],n=h.length;
