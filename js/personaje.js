@@ -144,7 +144,7 @@ function remotos(dt){const J=window.peers;if(!J)return;const k=1-Math.exp(-14*dt
 /* se llama cada fotograma desde el bucle del juego */
 window.persona=(dt,w)=>{if(!window.carroc)return;window.carroc.updateWorldMatrix(true,false);
  const pad=[...(navigator.getGamepads?.()||[])].find(Boolean),pb=!!pad?.buttons[1]?.pressed;if(pb&&!antesPad)alternar();antesPad=pb;
- malla.visible=true;remotos(dt);uFP.value=interior&&modoP=='coche'?1:0;
+ malla.visible=true;remotos(dt);uFP.value=interior&&modoP=='coche'?1:0;mat.transparent=!!uFP.value;/* así se dibuja el último: si borra la profundidad antes que lo transparente, esto se ve a través de las paredes */
  if(window.apie)interior=false;
  boton.hidden=modoP=='sec'||(modoP=='coche'?Math.abs(v)>.6:Math.hypot(px-x,pz-z)>4);const tx=modoP=='coche'?'Bajar del coche (B)':'Subir al coche (F)';if(boton.textContent!==tx)boton.textContent=tx;
  st_.style.display=cr.style.display=modoP=='pie'?'':'none';
