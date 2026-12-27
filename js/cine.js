@@ -22,18 +22,34 @@ const exp=()=>{be.textContent='Exposición: '+expo;if(window.graficos)window.gra
 function pinta(a){a?.traverse(o=>{const m=o.material;if(!o.isMesh||!m.isMeshPhysicalMaterial||m.transparent||m.userData.cine||ACTUAL.id=='f40'&&a===coche)return;
  m.userData.cine=1;m.clearcoat=1;m.clearcoatRoughness=.08;m.roughness=.3;m.metalness=.3;m.envMapIntensity=.95;m.needsUpdate=true})}
 
-/* 3. LIMPIAPARABRISAS: se colocan midiendo el cristal delantero de cada modelo */
-const negro=new T.MeshStandardMaterial({color:0x08090a,roughness:.5,metalness:.4}),caja=new T.BoxGeometry(1,1,1);
-function monta(a){if(!a||a.userData.limpia)return;
- let cargado=false;a.traverse(o=>{if(o.userData.d)cargado=true});if(!cargado)return; /* el modelo aún no ha llegado */
- const inv=new T.Matrix4(),m4=new T.Matrix4(),v=new T.Vector3();let n=0,z0=9,z1=-9,y0=9,y1=-9;a.updateMatrixWorld(true);inv.copy(a.matrixWorld).invert();
- a.traverse(o=>{if(!o.isMesh||!o.userData.d?.gl)return;const p=o.geometry.attributes.position,I=o.geometry.index.array;m4.multiplyMatrices(inv,o.matrixWorld);
-  for(let i=0;i<I.length;i+=3){v.fromBufferAttribute(p,I[i]).applyMatrix4(m4);
-   if(v.z>.15&&v.z<1.5&&v.y>.7&&v.y<1.5&&Math.abs(v.x)<.3){n++;z0=Math.min(z0,v.z);z1=Math.max(z1,v.z);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y)}}});
- if(n<6||y1-y0<.1){y0=.85;y1=1.15;z0=.25;z1=.8}
- const g=new T.Group(),alto=Math.hypot(y1-y0,z1-z0);g.position.set(0,y0+.025,z1+.015);g.rotation.x=-Math.atan2(z1-z0,y1-y0);
- const brazos=[.42,-.12].map(x=>{const p=new T.Group(),b=new T.Mesh(caja,negro),L=Math.min(.6,alto*.95);p.position.set(x,0,.025);b.scale.set(.022,L,.014);b.position.y=L/2;p.add(b);p.rotation.z=1.45;g.add(p);return p});
- a.add(g);a.userData.limpia=brazos}
+/* 3. LIMPIAPARABRISAS: se separan las escobillas que trae cada modelo y se giran sobre el cristal */
+const MAPA={gt3rs:3,f40:-1,m4:1,p1:25,aventador:11};
+function monta(a){if(!a||a.userData.limpia)return;const id=a===coche?ACTUAL.id:a.userData.idRed;if(!(id in MAPA))return;
+ const mallas=[];a.traverse(o=>{if(o.isMesh&&o.userData.d&&o.geometry.index)mallas.push(o)});if(!mallas.length)return;
+ const cristal=[];for(const o of mallas){if(!o.userData.d.gl)continue;const p=o.geometry.attributes.position;
+  for(const i of o.geometry.index.array){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(z>.1&&z<1.5&&y>.7&&Math.abs(x)<.75)cristal.push([y,z])}}
+ if(!cristal.length)return;
+ const z1=cristal.reduce((m,p)=>Math.max(m,p[1]),0),y0=cristal.reduce((m,p)=>p[1]>z1-.12?Math.min(m,p[0]):m,9);
+ const top=cristal.reduce((m,p)=>p[0]>m[0]&&p[0]<y0+.35?p:m,[y0,z1]),dy=top[0]-y0,dz=z1-top[1],l=Math.hypot(dy,dz)||1;
+ const n=new T.Vector3(0,dz/l,dy/l).normalize(),lados=[{v:[],m:[]},{v:[],m:[]}];
+ for(const o of mallas){if(o.userData.d.map!==MAPA[id]||o.userData.d.gl)continue;
+  const G=o.geometry,P=G.attributes.position,I=G.index.array,ids=new Map(),rep=i=>{const c=Math.round(P.getX(i)*500)+','+Math.round(P.getY(i)*500)+','+Math.round(P.getZ(i)*500);let r=ids.get(c);if(r===undefined)ids.set(c,r=i);return r};
+  const par=new Map(),f=i=>{let r=par.get(i);if(r===undefined||r===i){par.set(i,i);return i}r=f(r);par.set(i,r);return r},R_=Array.from(I,rep);
+  for(let i=0;i<I.length;i+=3){const r=f(R_[i]);par.set(f(R_[i+1]),r);par.set(f(R_[i+2]),r)}
+  const C=new Map();for(let i=0;i<I.length;i++){const r=f(R_[i]);let c=C.get(r);if(!c)C.set(r,c={s:new Set(),a:[9,9,9],b:[-9,-9,-9]});c.s.add(I[i]);[P.getX(I[i]),P.getY(I[i]),P.getZ(I[i])].forEach((v,j)=>{c.a[j]=Math.min(c.a[j],v);c.b[j]=Math.max(c.b[j],v)})}
+  const es=new Map();for(const[r,{s,a:A,b:B}]of C){const w=B[0]-A[0];if(w<.25||w>1.1||B[1]-A[1]>.2||B[2]-A[2]>.45||A[1]<y0-.1||B[1]>y0+.18||A[2]<z1-.4||B[2]>z1+.12||s.size<12)continue;es.set(r,(A[0]+B[0])/2<0?0:1)}
+  if(!es.size)continue;const resto=[],parte=[[],[]];
+  for(let i=0;i<I.length;i+=3){const k=es.get(f(R_[i]));(k===undefined?resto:parte[k]).push(I[i],I[i+1],I[i+2])}
+  const geo=ind=>{const g=new T.BufferGeometry();for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.setIndex(ind);return g};
+  o.geometry=geo(resto);parte.forEach((ind,k)=>{if(!ind.length)return;const m=new T.Mesh(geo(ind),o.material);lados[k].m.push(m);for(const i of ind)lados[k].v.push([P.getX(i),P.getY(i),P.getZ(i)])})}
+ a.userData.limpia=lados.filter(q=>q.m.length).map(q=>{
+  /* el eje está en el extremo del lado del conductor */
+  const mx=q.v.reduce((m,p)=>Math.max(m,p[0]),-9),e=q.v.filter(p=>p[0]>mx-.04),P0=new T.Vector3();for(const p of e)P0.add(new T.Vector3(...p));P0.divideScalar(e.length);
+  const g=new T.Group();g.position.copy(P0);for(const m of q.m){m.position.copy(P0).negate();g.add(m)}a.add(g);return{g,n,P0}})}
+function barre(a,f){const w=.5-.5*Math.cos(f*Math.PI*2);a?.userData.limpia?.forEach(({g,n,P0})=>{g.quaternion.setFromAxisAngle(n,-1.45*w);g.position.copy(P0).addScaledVector(n,.035*Math.min(1,w*4))})}
+/* cristales limpios: sin el reflejo del horizonte (la franja oscura) ni tinte opaco */
+function aclara(a){a?.traverse(o=>{const d=o.isMesh&&o.userData.d,m=o.material;if(!d||!d.gl||m.userData.claro||d.mn[1]+d.sc[1]*65535<=.95)return;
+ m.userData.claro=1;m.transparent=true;m.depthWrite=false;m.opacity=.07;m.color.setHex(0x1b252c);m.roughness=1;m.metalness=0;m.envMapIntensity=m.userData.env=0;if(m.clearcoat)m.clearcoat=0;m.needsUpdate=true})}
 const NOMBRE=['OFF','1','2','3'],PERIODO=[0,2.2,1.35,.8];
 let vel=(+lee('limpia',0)|0)%4,fase=0,faseR=0,prueba=false;
 const bw=boton('',()=>cambia(),$('top'));bw.title='Limpiaparabrisas (K)';
@@ -64,10 +80,10 @@ addEventListener('keydown',e=>{if(e.repeat||/INPUT|TEXTAREA/.test(e.target.tagNa
 
 let antes=performance.now(),lento=1,llueve=false;
 function cuadro(now){requestAnimationFrame(cuadro);const dt=Math.max(0,Math.min(.05,(now-antes)/1000));antes=now;
- try{if((lento+=dt)>1){lento=0;llueve=/lluvia|llovizna|chubascos|tormenta/.test($('meteo')?.textContent||'');monta(coche);pinta(coche);for(const p of window.peers?.values()||[]){monta(p.mesh);pinta(p.mesh)}}
+ try{if((lento+=dt)>1){lento=0;llueve=/lluvia|llovizna|chubascos|tormenta/.test($('meteo')?.textContent||'');monta(coche);pinta(coche);aclara(coche);for(const p of window.peers?.values()||[]){monta(p.mesh);pinta(p.mesh);aclara(p.mesh)}}
   fase=avanza(fase,vel,dt);faseR=avanza(faseR,llueve?1:0,dt);
-  coche.userData.limpia?.forEach(b=>b.rotation.z=angulo(fase));
-  for(const p of window.peers?.values()||[])p.mesh?.userData.limpia?.forEach(b=>b.rotation.z=angulo(faseR));
+  barre(coche,fase);
+  for(const p of window.peers?.values()||[])barre(p.mesh,faseR);
   if(window.graficos)window.graficos.u.tt.value=now%997;
   lluvia(dt,llueve||prueba)}catch(e){window.fallo?.(e)}}
 requestAnimationFrame(cuadro);
