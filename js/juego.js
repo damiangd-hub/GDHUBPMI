@@ -1008,6 +1008,7 @@ window.camaraP=w=>{if(window.prof>-1)return;for(let k=0;k<20&&!union(w.x,w.z,.4)
 {const c=document.createElement('div');c.style.cssText='order:99;max-width:230px;margin-top:4px;padding:8px 10px;border-top:1px solid #ffffff30;font-size:11px;line-height:1.5';
 const a=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener" style="color:var(--luz)">'+t+'</a>';
 c.innerHTML='<b>Créditos</b><br>Mapa: © colaboradores de '+a('https://www.openstreetmap.org/copyright','OpenStreetMap')+' (ODbL)<br>Personaje: «Male Body» de Alexander Antipov (Sketchfab, CC BY 4.0), simplificado y coloreado. McLaren P1: «McLaren P1» de vecarz (Sketchfab, CC BY 4.0), adaptado<br>BMW M4: «BMW M4 Modified Widebody @knitro_builds» de '+a('https://sketchfab.com/3d-models/bmw-m4-modified-widebody-knitro-builds-6e325ec23a0f41c08366472b34b8f8c8','knitro_builds')+' ('+a('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+'), optimizado<br>Motor 3D: '+a('https://threejs.org','three.js')+' (MIT)';
+c.innerHTML+='<div style=\"margin-top:8px;opacity:.7\">Versión beta '+VERSION+'</div>';
 document.getElementById('menu').appendChild(c)}
 
 const rotulo=document.createElement('div');rotulo.style.cssText='position:absolute;left:0;right:0;top:0;padding:3px 8px;background:#111418cc;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
@@ -1295,6 +1296,10 @@ Object.assign(CAR,ACTUAL.car);
  if(sitioPantalla)piezas.body.add(sitioPantalla);
  const st_=piezas.STEER_HR,eje=st_&&new T.Vector3().fromArray(D.P.STEER_HR[1]);
  if(st_)OJO.fromArray(D.P.STEER_HR[0]).add(new T.Vector3(0,.24,-.42));
+/* medida del aro (radio y fondo) para colocar las manos */
+window.VOL=null;if(st_){const c=new T.Vector3().fromArray(D.P.STEER_HR[0]),a=eje.clone().normalize(),l=[];coche.updateMatrixWorld(true);const inv=coche.matrixWorld.clone().invert(),p=new T.Vector3();
+ st_.traverse(o=>{if(!o.isMesh)return;const q=o.geometry.attributes.position,m=inv.clone().multiply(o.matrixWorld);for(let i=0;i<q.count;i+=3){p.fromBufferAttribute(q,i).applyMatrix4(m).sub(c);const h=p.dot(a);l.push([p.addScaledVector(a,-h).length(),h])}});
+ l.sort((x,y)=>x[0]-y[0]);if(l.length){const R=l[l.length*.98|0][0],f=l.filter(x=>x[0]>R*.88);window.VOL={c,e:a,r:Math.min(.2,Math.max(.14,R-.018)),o:-f.reduce((s,x)=>s+x[1],0)/f.length}}}
  animaRuedas=(d,paso)=>{for(const w of giran){w.g.rotation.x+=paso/.35;if(w.n.endsWith('F'))w.p.rotation.y=d}if(st_)st_.quaternion.setFromAxisAngle(eje,-d*CAR.relacion)};
 const sus=new T.Group();coche.add(sus);sus.add(piezas.body);for(const n in D.P)if(n[0]!='W')sus.add(piezas[n].parent);window.carroc=sus;
 document.getElementById('carga').hidden=true;
@@ -1350,7 +1355,7 @@ function paso(now){
  if(modo==0||window.prof<-1){const m=camera.aspect<1?1.35:1;at.copy(p).addScaledVector(f,1);at.y=.8+(window.prof||0);const radio=8*m*zoom,plano_=Math.cos(elev)*radio;want.set(at.x-Math.sin(th+giro)*plano_,at.y+Math.sin(elev)*radio,at.z-Math.cos(th+giro)*plano_)}
  else{want.set(x,90,z-.1);at.set(x,0,z)}
  if(window.prof<-.3){window.camaraP(want)}else if(modo==0&&!interior){const t_=cruce(at.x,at.z,want.x,want.z,want.y);if(t_<1){const q=Math.max(.35,t_-.08);want.x=at.x+(want.x-at.x)*q;want.z=at.z+(want.z-at.z)*q;want.y+=(1-q)*3}}
- fovV+=((interior?78+8*rapido:62+18*rapido)-fovV)*(1-Math.exp(-3*dt));
+ fovV+=((interior?62+6*rapido:62+18*rapido)-fovV)*(1-Math.exp(-3*dt));
  {const v_=want.clone().sub(at);if(modo==0)v_.multiplyScalar(Math.tan(31*Math.PI/180)/Math.tan((interior?62:fovV)*Math.PI/360));
  const l=v_.length();if(first){off.copy(v_);largo=l;first=false}else{off.lerp(v_,1-Math.exp(-7*dt));largo+=(l-largo)*(1-Math.exp(-7*dt))}
  off.setLength(largo);camPos.copy(at).add(off);look.copy(at);
@@ -1358,8 +1363,8 @@ function paso(now){
  rayas.style.opacity=modo==0?(.55*rapido*rapido).toFixed(3):0;
  window.camaraP&&window.camaraP(camPos);camera.position.copy(camPos);camera.lookAt(look);
  if(Math.abs(camera.fov-fovV)>.05||camera.near!=(interior?.04:.3)){camera.fov=fovV;camera.near=interior?.04:.3;camera.updateProjectionMatrix()}
- if(interior){coche.updateMatrixWorld(true);const p_=coche.localToWorld(OJO.clone()),yaw=giro,inc=.04-elev;
-  camera.position.copy(p_);camera.lookAt(coche.localToWorld(OJO.clone().add(new T.Vector3(Math.sin(yaw)*3,inc*3-.25,Math.cos(yaw)*3))))}
+ if(interior){coche.updateMatrixWorld(true);const p_=coche.localToWorld(OJO.clone().add(new T.Vector3(0,.03,-.06))),yaw=giro,inc=.04-elev;
+  camera.position.copy(p_);camera.lookAt(coche.localToWorld(OJO.clone().add(new T.Vector3(Math.sin(yaw)*3,inc*3+.27,Math.cos(yaw)*3))))}
  window.persona&&window.persona(dt,w);
  if(interior&&now-tAnt>40){tAnt=now;cuadro(s)}
  sombras(p,now);
