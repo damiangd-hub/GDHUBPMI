@@ -15,16 +15,17 @@ const desenfoque=mat({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler
 void main(){vec3 c=texture2D(t,v).rgb*.227;
  c+=(texture2D(t,v+p*1.385).rgb+texture2D(t,v-p*1.385).rgb)*.316;
  c+=(texture2D(t,v+p*3.231).rgb+texture2D(t,v-p*3.231).rgb)*.070;gl_FragColor=vec4(c,1.);}`);
-const final=mat({t:{value:null},a:{value:null},b:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t,a,b;uniform vec2 p;
+const final=mat({t:{value:null},a:{value:null},b:{value:null},p:{value:new T.Vector2()},ex:{value:1},g:{value:0},tt:{value:0}},`uniform sampler2D t,a,b;uniform vec2 p;uniform float ex,g,tt;
 void main(){vec3 c=texture2D(t,v).rgb;
  vec3 n=texture2D(t,v+vec2(p.x,0.)).rgb,s=texture2D(t,v-vec2(p.x,0.)).rgb,e=texture2D(t,v+vec2(0.,p.y)).rgb,o=texture2D(t,v-vec2(0.,p.y)).rgb;
  c+=clamp((c*4.-n-s-e-o)*.16,-.07,.07);
  c+=texture2D(a,v).rgb*.14+texture2D(b,v).rgb*.15;
- c=clamp(c,0.,1.);
+ c=clamp(c*ex,0.,1.);
  c=mix(c,c*c*(3.-2.*c),.22);
  float l=dot(c,vec3(.2126,.7152,.0722));
  c=mix(vec3(l),c,1.12);
  c*=mix(vec3(.97,.99,1.04),vec3(1.04,1.01,.96),smoothstep(.15,.8,l));
+ c+=(fract(sin(dot(gl_FragCoord.xy+tt,vec2(12.9898,78.233)))*43758.5453)-.5)*g;
  vec2 d=v-.5;c*=1.-dot(d,d)*.32;
  c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
  gl_FragColor=vec4(c,1.);}`);
@@ -45,7 +46,5 @@ R.render=(s,c)=>{
  borra(desenfoque,A,B2,1/B.width,0);borra(desenfoque,B2,B,0,1/B.height);
  Object.assign(final.uniforms.t,{value:rt.texture});final.uniforms.a.value=A.texture;final.uniforms.b.value=B.texture;final.uniforms.p.value.set(1/w,1/h);
  pasa(final,null)};
-const bt=document.createElement('button'),pon=()=>bt.textContent='Gráficos: '+(activo?'altos':'ligeros');
-bt.onclick=()=>{bt.blur();activo=!activo;try{localStorage.setItem('graficos',activo?'altos':'ligeros')}catch(e){}pon()};
-pon();document.getElementById('menu').appendChild(bt);
+window.graficos={activa:v=>activo=v,u:final.uniforms};
 })();

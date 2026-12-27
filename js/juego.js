@@ -1375,6 +1375,6 @@ function paso(now){
  if(!MOVIL||now-(tick.g||0)>100){tick.g=now;const g=$('gps').getContext('2d'),c=Math.cos(th)*3,q=Math.sin(th)*3;g.setTransform(1,0,0,1,0,0);g.fillStyle='#23301f';g.fillRect(0,0,540,300);
  g.setTransform(-c,-q,q,-c,270,210);g.drawImage(lienzo,-P.r-x,-P.r-z,2*P.r,2*P.r);window.gpsDibuja&&gpsDibuja(g,x,z,3);
  g.setTransform(1,0,0,1,270,210);g.fillStyle='#ffb000';g.beginPath();g.moveTo(0,-20);g.lineTo(13,14);g.lineTo(0,7);g.lineTo(-13,14);g.fill();if(grande)mapaGrande(g)}}
- if(!foco){fpsN=0;fpsT=now}else{fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<35?Math.max(Math.min(MOVIL?1.25:1,devicePixelRatio),pr-.25):fps>56?Math.min(pr+.25,devicePixelRatio,2):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
+ if(!foco){fpsN=0;fpsT=now}else{fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<35?Math.max(Math.min(MOVIL?1.25:1,devicePixelRatio),pr-.25):fps>56?Math.min(pr+.25,devicePixelRatio,window.prMax||2):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
  pintaRetro()}
 requestAnimationFrame(tick);
