@@ -78,20 +78,27 @@ function lucesReales(now,brk){const R_=REAL[ACTUAL.id];if(!lamp){if(!window.carr
  [[tl,dl],[tr,dr_]].forEach((q,n)=>q.forEach((a,j)=>luzInter[n][j].intensity=noche?4*a:0));
  for(const l of haces){l.intensity=cruce||alta?(alta?4:2.4):0;l.distance=alta?160:55;l.angle=alta?.38:.62;l.target.position.y=alta?.5:0;l.target.position.z=alta?40:16}
  $('tes').textContent=(p&&izq?'◀ ':'')+(alta?'Largas':cruce?'Cortas':'Luces apagadas')+(p&&der?' ▶':'')}
-function cortaPaneles(){const C=PANELES[ACTUAL.id],raiz=window.carroc,lista=[],V=T.Vector3;
+/* puertas de bisagra: por encima de la cintura solo se llevan la chapa de la propia puerta, el retrovisor y el cristal lateral;
+   así el techo, el montante y el parabrisas se quedan en el coche. c = {gl: es cristal, nx: cuánto mira de lado} */
+function enPuerta(C,s,x,y,z,c){const a=x*s;if(a<=0)return false;const retrovisor=a>.84&&y>.68&&y<1.12&&z>.2&&z<1;
+ if(C.tipo!='bisagra'||y<=.9)return a>(y>.88?.45:.62)&&enContorno(C.puerta,z,y)||a>.9&&y>.68&&z>.3&&z<1;
+ if(retrovisor)return true;if(!enContorno(C.puerta,z,y))return false;
+ return y<1.04&&a>.76||!!c&&c.gl&&c.nx>.55&&a>.5}
+const carta=(o,P,a,b,c)=>{const v=i=>new T.Vector3(P.getX(i),P.getY(i),P.getZ(i)),A=v(a),n=v(b).sub(A).cross(v(c).sub(A)).normalize();return{gl:!!o.userData.d?.gl,nx:Math.abs(n.x)}};
+function cortaPaneles(){let cara;const C=PANELES[ACTUAL.id],raiz=window.carroc,lista=[],V=T.Vector3;
  const nuevo=(nombre,pivote,fuera,test)=>{const g=new T.Group();g.position.copy(pivote);raiz.add(g);const q={nombre,g,fuera,test,a:0,meta:0,pts:[]};lista.push(q);return q};
  for(const s of[1,-1]){const q=nuevo('puerta '+(s>0?'izquierda':'derecha'),new V(s*.82,C.tipo=='bisagra'?.5:.66,C.puerta[1][0]+.04),new V(s,0,0),
-   (x,y,z)=>x*s>0&&(Math.abs(x)>(y>.88?.45:.62))&&(enContorno(C.puerta,z,y)||Math.abs(x)>.9&&y>.68&&z>.3&&z<1));
+   (x,y,z,c)=>enPuerta(C,s,x,y,z,c));
   q.s=s;q.cierre=new V(s*.7,C.manilla[1],C.manilla[0])}
  raiz.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;for(let p=o;p&&p!==raiz;p=p.parent)if(p.position.lengthSq()>1e-8||p.rotation.x||p.rotation.y||p.rotation.z)return;espejos.push(o)});
  const mallas=espejos.splice(0);
  for(const o of mallas){const G=o.geometry,P=G.attributes.position,I=G.index.array,resto=[],de=lista.filter(q=>q.g).map(()=>[]);
-  const nv=[],clase=(x,y,z)=>lista.findIndex(q=>q.test(x,y,z)),base=P.count;
+  const nv=[],clase=(x,y,z)=>lista.findIndex(q=>q.test(x,y,z,cara)),base=P.count;
   const pos=i=>i<base?[P.getX(i),P.getY(i),P.getZ(i)]:nv[i-base].p;
   const medio=(a,b)=>{const p=pos(a),q=pos(b);nv.push({a,b,p:[(p[0]+q[0])/2,(p[1]+q[1])/2,(p[2]+q[2])/2]});return base+nv.length-1};
   const reparte=(a,b,c,h)=>{const A=pos(a),B=pos(b),D=pos(c),n=clase((A[0]+B[0]+D[0])/3,(A[1]+B[1]+D[1])/3,(A[2]+B[2]+D[2])/3);
    if(h<3&&[A,B,D].some(p=>clase(...p)!==n)){const d=medio(a,b),e=medio(b,c),f=medio(c,a);reparte(a,d,f,h+1);reparte(d,b,e,h+1);reparte(f,e,c,h+1);reparte(d,e,f,h+1)}else (n<0?resto:de[n]).push(a,b,c)};
-  for(let i=0;i<I.length;i+=3)reparte(I[i],I[i+1],I[i+2],0);
+  for(let i=0;i<I.length;i+=3){cara=carta(o,P,I[i],I[i+1],I[i+2]);reparte(I[i],I[i+1],I[i+2],0)}
   if(!de.some(d=>d.length))continue;
   const atr={};for(const k in G.attributes){const A=G.attributes[k],t=A.itemSize,Arr=(A.isInterleavedBufferAttribute?A.data.array:A.array).constructor,out=new Arr((base+nv.length)*t),f=['getX','getY','getZ','getW'];
    for(let i=0;i<base;i++)for(let j=0;j<t;j++)out[i*t+j]=A[f[j]](i);
@@ -119,7 +126,7 @@ function puertaRival(auto,id,s){const C=PANELES[id];if(!C)return null;
  const mallas=[];auto.traverse(o=>{if(!o.isMesh||!o.geometry.index)return;for(let p=o;p&&p!==auto;p=p.parent)if(p.position.lengthSq()>1e-8)return;mallas.push(o)});
  for(const o of mallas){const P=o.geometry.attributes.position,I=o.geometry.index.array,resto=[],hoja=[];
   for(let i=0;i<I.length;i+=3){const a=I[i],b=I[i+1],c=I[i+2],x=(P.getX(a)+P.getX(b)+P.getX(c))/3,y=(P.getY(a)+P.getY(b)+P.getY(c))/3,z=(P.getZ(a)+P.getZ(b)+P.getZ(c))/3;
-   (x*s>(y>.88?.45:.62)&&enContorno(C.puerta,z,y)?hoja:resto).push(a,b,c)}
+   (enPuerta(C,s,x,y,z,carta(o,P,a,b,c))?hoja:resto).push(a,b,c)}
   if(!hoja.length)continue;const parte=ind=>{const n=new T.BufferGeometry();for(const k in o.geometry.attributes)n.setAttribute(k,o.geometry.attributes[k]);n.setIndex(ind);return n};
   o.geometry=parte(resto);const m=new T.Mesh(parte(hoja),o.material);m.position.copy(piv).negate();g.add(m)}
  auto.add(g);const eje=C.tipo=='bisagra'?new T.Vector3(0,-s,-.03*s):C.tipo=='tijera'?new T.Vector3(1,-s*.09,0):new T.Vector3(.85,-s*.45,-s*.38);

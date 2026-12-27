@@ -23,7 +23,7 @@ function pinta(a){a?.traverse(o=>{const m=o.material;if(!o.isMesh||!m.isMeshPhys
  m.userData.cine=1;m.clearcoat=1;m.clearcoatRoughness=.08;m.roughness=.3;m.metalness=.3;m.envMapIntensity=.95;m.needsUpdate=true})}
 
 /* 3. LIMPIAPARABRISAS: se separan las escobillas que trae cada modelo y se giran sobre el cristal */
-const MAPA={gt3rs:3,f40:-1,m4:1,p1:25,aventador:11};
+const MAPA={gt3rs:3,f40:-1,m4:2,p1:25,aventador:11};
 function monta(a){if(!a||a.userData.limpia)return;const id=a===coche?ACTUAL.id:a.userData.idRed;if(!(id in MAPA))return;
  const mallas=[];a.traverse(o=>{if(o.isMesh&&o.userData.d&&o.geometry.index)mallas.push(o)});if(!mallas.length)return;
  const cristal=[];for(const o of mallas){if(!o.userData.d.gl)continue;const p=o.geometry.attributes.position;
@@ -37,16 +37,30 @@ function monta(a){if(!a||a.userData.limpia)return;const id=a===coche?ACTUAL.id:a
   const par=new Map(),f=i=>{let r=par.get(i);if(r===undefined||r===i){par.set(i,i);return i}r=f(r);par.set(i,r);return r},R_=Array.from(I,rep);
   for(let i=0;i<I.length;i+=3){const r=f(R_[i]);par.set(f(R_[i+1]),r);par.set(f(R_[i+2]),r)}
   const C=new Map();for(let i=0;i<I.length;i++){const r=f(R_[i]);let c=C.get(r);if(!c)C.set(r,c={s:new Set(),a:[9,9,9],b:[-9,-9,-9]});c.s.add(I[i]);[P.getX(I[i]),P.getY(I[i]),P.getZ(I[i])].forEach((v,j)=>{c.a[j]=Math.min(c.a[j],v);c.b[j]=Math.max(c.b[j],v)})}
-  const es=new Map();for(const[r,{s,a:A,b:B}]of C){const w=B[0]-A[0];if(w<.25||w>1.1||B[1]-A[1]>.2||B[2]-A[2]>.45||A[1]<y0-.1||B[1]>y0+.18||A[2]<z1-.4||B[2]>z1+.12||s.size<12)continue;es.set(r,(A[0]+B[0])/2<0?0:1)}
+  const es=new Map();for(const[r,{s,a:A,b:B}]of C){const w=B[0]-A[0];if(w<(id=='m4'?.1:.25)||w>1.1||B[1]-A[1]>.2||B[2]-A[2]>.45||A[1]<y0-.1||B[1]>y0+.18||A[2]<z1-.4||B[2]>z1+.12||s.size<12)continue;es.set(r,(A[0]+B[0])/2<0?0:1)}
   if(!es.size)continue;const resto=[],parte=[[],[]];
   for(let i=0;i<I.length;i+=3){const k=es.get(f(R_[i]));(k===undefined?resto:parte[k]).push(I[i],I[i+1],I[i+2])}
   const geo=ind=>{const g=new T.BufferGeometry();for(const k in G.attributes)g.setAttribute(k,G.attributes[k]);g.setIndex(ind);return g};
   o.geometry=geo(resto);parte.forEach((ind,k)=>{if(!ind.length)return;const m=new T.Mesh(geo(ind),o.material);lados[k].m.push(m);for(const i of ind)lados[k].v.push([P.getX(i),P.getY(i),P.getZ(i)])})}
+ /* superficie curva del parabrisas (altura sobre el plano n según x y la subida), por mínimos cuadrados */
+ const t=new T.Vector3(1,0,0).cross(n).negate().normalize(),M=[...Array(6)].map(()=>Array(7).fill(0)),base=(x,y,z)=>{const u=x,w=y*t.y+z*t.z;return[1,u,w,u*u,u*w,w*w]};
+ for(const o of mallas){if(!o.userData.d.gl)continue;const p=o.geometry.attributes.position;
+  for(const i of o.geometry.index.array){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(z>.1&&z<1.5&&y>.7&&Math.abs(x)<.75){const f=base(x,y,z),h=y*n.y+z*n.z;for(let a=0;a<6;a++){for(let b=0;b<6;b++)M[a][b]+=f[a]*f[b];M[a][6]+=f[a]*h}}}}
+ for(let c=0;c<6;c++)for(let f=0;f<6;f++)if(f!=c&&M[c][c]){const k=M[f][c]/M[c][c];for(let j=c;j<7;j++)M[f][j]-=k*M[c][j]}
+ const K=M.map((f,i)=>f[i]?f[6]/f[i]:0),alto=v=>base(v.x,v.y,v.z).reduce((s,f,i)=>s+f*K[i],0);
  a.userData.limpia=lados.filter(q=>q.m.length).map(q=>{
   /* el eje está en el extremo del lado del conductor */
   const mx=q.v.reduce((m,p)=>Math.max(m,p[0]),-9),e=q.v.filter(p=>p[0]>mx-.04),P0=new T.Vector3();for(const p of e)P0.add(new T.Vector3(...p));P0.divideScalar(e.length);
-  const g=new T.Group();g.position.copy(P0);for(const m of q.m){m.position.copy(P0).negate();g.add(m)}a.add(g);return{g,n,P0}})}
-function barre(a,f){const w=.5-.5*Math.cos(f*Math.PI*2);a?.userData.limpia?.forEach(({g,n,P0})=>{g.quaternion.setFromAxisAngle(n,-1.45*w);g.position.copy(P0).addScaledVector(n,.035*Math.min(1,w*4))})}
+  const g=new T.Group();g.position.copy(P0);for(const m of q.m){
+   /* copia propia de los vértices: se deforman para ir pegados al cristal */
+   const A=m.geometry.attributes,geo=new T.BufferGeometry();for(const k in A)geo.setAttribute(k,A[k]);geo.setAttribute('position',A.position.clone());geo.setIndex(m.geometry.index);
+   m.geometry=geo;m.userData.reposo=A.position;m.frustumCulled=false;m.position.copy(P0).negate();g.add(m)}a.add(g);return{g,n,P0,alto,w:0}})}
+function barre(a,f){const w=.5-.5*Math.cos(f*Math.PI*2),v=new T.Vector3(),r=new T.Vector3();a?.userData.limpia?.forEach(q=>{if(Math.abs(q.w-w)<1e-4)return;q.w=w;const{g,n,P0,alto}=q,ang=-1.45*w;
+ for(const m of g.children){const A=m.userData.reposo,B=m.geometry.attributes.position;
+  for(const i of m.geometry.index.array){v.fromBufferAttribute(A,i);r.copy(v).sub(P0).applyAxisAngle(n,ang).add(P0);
+   /* misma separación del cristal que en reposo */
+   r.addScaledVector(n,alto(r)-alto(v));B.setXYZ(i,r.x,r.y,r.z)}
+  B.needsUpdate=true}})}
 /* cristales limpios: sin el reflejo del horizonte (la franja oscura) ni tinte opaco */
 function aclara(a){a?.traverse(o=>{const d=o.isMesh&&o.userData.d,m=o.material;if(!d||!d.gl||m.userData.claro||d.mn[1]+d.sc[1]*65535<=.95)return;
  m.userData.claro=1;m.transparent=true;m.depthWrite=false;m.opacity=.07;m.color.setHex(0x1b252c);m.roughness=1;m.metalness=0;m.envMapIntensity=m.userData.env=0;if(m.clearcoat)m.clearcoat=0;m.needsUpdate=true})}
