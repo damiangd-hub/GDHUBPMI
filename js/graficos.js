@@ -10,7 +10,7 @@ const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}'
 const mat=(u,fs)=>new T.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:'varying vec2 v;\n'+fs,depthTest:false,depthWrite:false});
 const brillo=mat({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 p;
 void main(){vec3 c=(texture2D(t,v+p).rgb+texture2D(t,v-p).rgb+texture2D(t,v+vec2(p.x,-p.y)).rgb+texture2D(t,v+vec2(-p.x,p.y)).rgb)*.25;
- float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.82,1.,l),1.);}`);
+ float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.9,1.05,l),1.);}`);
 const desenfoque=mat({t:{value:null},p:{value:new T.Vector2()}},`uniform sampler2D t;uniform vec2 p;
 void main(){vec3 c=texture2D(t,v).rgb*.227;
  c+=(texture2D(t,v+p*1.385).rgb+texture2D(t,v-p*1.385).rgb)*.316;
@@ -19,7 +19,7 @@ const final=mat({t:{value:null},a:{value:null},b:{value:null},p:{value:new T.Vec
 void main(){vec3 c=texture2D(t,v).rgb;
  vec3 n=texture2D(t,v+vec2(p.x,0.)).rgb,s=texture2D(t,v-vec2(p.x,0.)).rgb,e=texture2D(t,v+vec2(0.,p.y)).rgb,o=texture2D(t,v-vec2(0.,p.y)).rgb;
  c+=clamp((c*4.-n-s-e-o)*.16,-.07,.07);
- c+=texture2D(a,v).rgb*.22+texture2D(b,v).rgb*.28;
+ c+=texture2D(a,v).rgb*.14+texture2D(b,v).rgb*.15;
  c=clamp(c,0.,1.);
  c=mix(c,c*c*(3.-2.*c),.22);
  float l=dot(c,vec3(.2126,.7152,.0722));

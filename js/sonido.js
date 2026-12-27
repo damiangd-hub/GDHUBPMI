@@ -12,11 +12,11 @@ function sonar(now,s,gas,brk){if(!au)return;const t=au.c.currentTime,pon=(p,v,q)
  if(au.motor){pon(au.directo.gain,interior?0:1,.08);pon(au.cabina.gain,interior?.7:0,.08)}
  const bajo=mar?CAMBIOS[Math.min(mar,CAMBIOS.length)-1]*.6:0,fr=Math.min(1,Math.max(0,(rpm-950)/7900));
  let meta=Math.min(9100,Math.max(CAR.ralenti||950,rpm));if(s<2)meta=Math.max(meta,950+gas*5500);
- au.rpm+=(meta-au.rpm)*.18;
+ const h=Math.min(.05,(now-(au.t0||now))/1000);au.t0=now;au.rpm+=Math.max(-14000*h,Math.min(14000*h,(meta-au.rpm)*(1-Math.exp(-h*12))));
  if(ACTUAL.id=='p1'&&!au.arr){au.arr=1;datos('sonido-p1').then(p1d=>au.c.decodeAudioData(Uint8Array.from(atob(p1d.start),q=>q.charCodeAt(0)).buffer)).then(b=>{const o=au.c.createBufferSource();o.buffer=b;o.connect(au.sal);o.start()})}const r=au.rpm;
  for(const [lado,vol] of [['on',.15+gas*.85],['off',(1-gas)*.7]]){const L=au[lado];L.forEach((q,i)=>{let w=0;
    const a=L[i-1],b=L[i+1];if(r<=q.r)w=a?Math.max(0,(r-a.r)/(q.r-a.r)):1;else w=b?Math.max(0,(b.r-r)/(b.r-q.r)):1;
-   pon(q.s.playbackRate,r/q.r,.02);pon(q.g.gain,Math.sqrt(w)*vol*(corte>0?.35:1),.03)})}
+   pon(q.s.playbackRate,r/q.r,.045);pon(q.g.gain,Math.sqrt(w)*vol*(corte>0?.35:1),.07)})}
  pon(au.claxon.gain,pito?.6:0,.02);
  if(ACTUAL.id=='m4')tracaM4(t,gas,r);else if(gas<.05&&au.gas>.5&&r>4000)au.petar=t+.8;au.gas=gas;
  if(ACTUAL.id!='m4'&&t<au.petar&&Math.random()<.12){disparo(au.pet[Math.random()*au.pet.length|0],.5);window.petardeo?.()}}
@@ -27,7 +27,7 @@ function tracaM4(t,gas,r){const al=Math.random;
   au.cola=q}
  if(gas>.2)au.cola=[];
  while(au.cola?.length&&t>=au.cola[0][0]){const[,i,v]=au.cola.shift();disparo(au.pet[i],v);window.petardeo?.()}}
-function disparo(buf,v){const o=au.c.createBufferSource(),g=au.c.createGain();o.buffer=buf;g.gain.value=v;o.connect(g);g.connect(busMotor());o.start()}
+function disparo(buf,v){const o=au.c.createBufferSource(),g=au.c.createGain();o.buffer=buf;const t=au.c.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);o.connect(g);g.connect(busMotor());o.start()}
 function busMotor(){if(au.motor)return au.motor;const c=au.c,e=c.createGain();au.directo=c.createGain();au.cabina=c.createGain();au.cabina.gain.value=0;
  e.connect(au.directo);au.directo.connect(au.sal);
  const filtro=(type,f,gain)=>{const n=c.createBiquadFilter();n.type=type;n.frequency.value=f;if(gain)n.gain.value=gain;return n};

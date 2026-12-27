@@ -163,8 +163,8 @@ function animaPaneles(now){requestAnimationFrame(animaPaneles);if(!piezasAb)retu
   /* la puerta sale unos milímetros al soltar el pestillo */
   q.g.position.copy(q.p0);q.g.position.x+=q.s*Math.min(.025,q.val*.25);
   const abierta=q.val>.01;q.forro.forEach(m=>m.visible=abierta);q.estribo.visible=abierta;
-  const p=q.marca.getWorldPosition(new V()),n=q.fuera.clone().applyQuaternion(window.carroc.getWorldQuaternion(new T.Quaternion()));
-  const ver=libre_&&parado&&!interior&&(q.a>.5||n.dot(camera.position.clone().sub(p))>0);p.project(camera);
+  const p=q.marca.getWorldPosition(tmpA),n=tmpB.copy(q.fuera).applyQuaternion(window.carroc.getWorldQuaternion(tmpQ));
+  const ver=libre_&&parado&&!interior&&(q.a>.5||n.x*(camera.position.x-p.x)+n.y*(camera.position.y-p.y)+n.z*(camera.position.z-p.z)>0);p.project(camera);
   q.boton.hidden=!ver||p.z>1;
   q.boton.style.left=r.left+(p.x+1)/2*r.width+'px';q.boton.style.top=r.top+(1-p.y)/2*r.height+'px';
   q.boton.textContent=(q.meta?'Cerrar ':'Abrir ')+q.nombre}
@@ -184,30 +184,36 @@ function creaRetro(){const C=RETRO[ACTUAL.id],W=MOVIL?384:640,H=W*3/8,rt=new T.W
   const g=new T.Group();g.add(new T.Mesh(geo(V,I,U),vidrio),new T.Mesh(geo(M,J),marco));window.carroc.add(g);
   lista.push({g,lado,c:[cx,cy,za(cx,cy)],puesto:!lado})}
  retro={rt,cam,lista,n:0}}
+const tmpA=new T.Vector3(),tmpB=new T.Vector3(),tmpQ=new T.Quaternion();
 function pintaRetro(){if(!window.carroc||!RETRO[ACTUAL.id])return;if(!retro)creaRetro();
  /* los espejos laterales viajan con su puerta */
  if(piezasAb)for(const e of retro.lista)if(!e.puesto){const q=piezasAb.find(q=>q.s===e.lado);if(q&&!q.val){if(q.test(...e.c))q.g.attach(e.g);e.puesto=true}}
  /* ahorro: en cabina 1 de cada 2 fotogramas (3 en móvil); por fuera, 1 de cada 8 y solo de cerca */
  const cada=interior?(MOVIL?3:2):8;if(retro.n++%cada||(!interior&&(modo!=0||camera.position.distanceTo(coche.position)>16)))return;
- const c=retro.cam;coche.updateMatrixWorld(true);c.position.set(0,1.12,-.6).applyMatrix4(coche.matrixWorld);c.lookAt(new T.Vector3(0,.85,-20).applyMatrix4(coche.matrixWorld));
+ const c=retro.cam;coche.updateMatrixWorld(true);c.position.set(0,1.12,-.6).applyMatrix4(coche.matrixWorld);c.lookAt(tmpA.set(0,.85,-20).applyMatrix4(coche.matrixWorld));
  const auto=R.shadowMap.autoUpdate,antes=R.getRenderTarget();R.shadowMap.autoUpdate=false;
  /* se ocultan solo las mallas del coche: ocultar sus luces obligaría a recompilar materiales */
  const oc=[];coche.traverse(o=>{if(o.isMesh&&o.visible){o.visible=false;oc.push(o)}});
  R.setRenderTarget(retro.rt);R.render(scene,c);R.setRenderTarget(antes);for(const o of oc)o.visible=true;R.shadowMap.autoUpdate=auto}
 function humear(dt){const f=Math.max(patina,Math.min(1,(derrape-.11)*7));
- if(f>0){resto+=dt*110*f;const c=Math.cos(th),q=Math.sin(th);
+ if(f>0){resto+=dt*40*f;const c=Math.cos(th),q=Math.sin(th);
   while(resto>=1){resto--;for(const l of[-.82,.82]){const p=humos[nh++%humos.length];p.t=0;p.f=f;p.vx=(Math.random()-.5)*1.6-q*patina*2.5;p.vz=(Math.random()-.5)*1.6-c*patina*2.5;
    p.o.position.set(x+l*c-1.3*q+(Math.random()-.5)*.3,.3,z-l*q-1.3*c+(Math.random()-.5)*.3);p.o.material.rotation=Math.random()*6.3;p.o.visible=true}}}
  for(const p of humos){if(!p.o.visible)continue;p.t+=dt;const e=p.t/2.6;if(e>=1){p.o.visible=false;continue}
   p.o.position.x+=p.vx*dt;p.o.position.z+=p.vz*dt;p.o.position.y+=dt*(.35+e*.5);p.o.scale.setScalar(.5+2.8*Math.sqrt(e));p.o.material.opacity=.5*Math.min(1,p.f+.35)*(1-e*e)}}
 /* online: se encienden las lentes del propio modelo, igual que en tu coche */
-function lentesRival(auto,id){const R_=REAL[id],lista=[],mallas=[];auto.traverse(o=>{const d=o.isMesh&&o.userData.d;if(d&&d.lz&&(!R_||d.luz||!d.at&&(d.bl||d.map==(R_.led?11:24))))mallas.push(o)});
- for(const o of mallas){const g=o.userData.d.lz,m=o.material=o.material.clone();m.toneMapped=false;m.emissiveMap=null;m.emissive.setHex(0);
+function lentesRival(auto,id){const R_=REAL[id],lista=[],mallas=[];auto.traverse(o=>{const d=o.isMesh&&o.userData.d;if(d&&d.lz&&(!R_||d.luz||!d.at&&(d.bl||d.map==(R_.led?11:24))))mallas.push([d.lz,o])});
+ /* M4: la firma en L no trae nombre; se separa en izquierda (+x) y derecha, como en tu coche */
+ if(id=='m4'){const firma=[];auto.traverse(o=>{const d=o.isMesh&&o.userData.d;if(d&&!d.lz&&d.ec&&d.ec[0]==1&&d.ec[1]>=.1)firma.push(o)});
+  for(const o of firma){const P=o.geometry.attributes.position,I=o.geometry.index.array,lado=[[],[]];
+   for(let i=0;i<I.length;i+=3)lado[P.getX(I[i])>0?0:1].push(I[i],I[i+1],I[i+2]);
+   lado.forEach((l,n)=>{const g=o.geometry.clone();g.setIndex(l);const m=new THREE.Mesh(g,o.material);o.parent.add(m);mallas.push([n?'DRL_R':'DRL_L',m])});o.visible=false}}
+ for(const[g,o]of mallas){const m=o.material=o.material.clone();m.toneMapped=false;m.emissiveMap=null;m.emissive.setHex(0);
   const geo=o.geometry.clone(),P=geo.attributes.position,N=geo.attributes.normal,k=N.normalized?32767:1;
   for(let i=0;i<P.count;i++)P.setXYZ(i,P.getX(i)+N.getX(i)/k*.004,P.getY(i)+N.getY(i)/k*.004,P.getZ(i)+N.getZ(i)/k*.004);
   const piel=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,fog:false}));
   piel.visible=false;o.add(piel);lista.push([g,m,piel])}
  return lista}
-function enciendeRival(lista,niv,alta,inter,freno,on){const izq=on&&(inter==1||inter==2),der=on&&(inter==-1||inter==2),stop=freno?1:niv?.28:0,largas=alta?1:0,cortas=niv==2||alta?.9:0;
- for(const[g,m,piel]of lista){const[c,n]=/TL_TURN_LR|HL_TURN_LF/.test(g)?[0xff7000,izq?1:0]:/TL_TURN_RR|HL_TURN_RF/.test(g)?[0xff7000,der?1:0]:/BRAKE/.test(g)?[0xff0500,stop]:g=='STOP3'?[0xff0500,freno?1:0]:g=='EXT_HL_HB'?[0xffffff,largas]:g=='EXT_HL_LB'?[0xfff1d8,cortas]:[0,0];
+function enciendeRival(lista,niv,alta,inter,freno,on,atras){const senI=inter==1||inter==2,senD=inter==-1||inter==2,izq=on&&senI,der=on&&senD,stop=freno?1:niv?.28:0,largas=alta?1:0,cortas=niv==2||alta?.9:0;
+ for(const[g,m,piel]of lista){const[c,n]=g=='DRL_L'?(senI?[0xff7000,izq?1:0]:[0xe4ecff,1]):g=='DRL_R'?(senD?[0xff7000,der?1:0]:[0xe4ecff,1]):g=='EXT_HL_DRL'||g=='EXT_HL_DRL_LOWER'?[0xdfe9ff,niv?.7:1]:g=='EXT_TL_DRL'?[0xff0600,niv?.45:0]:g=='EXT_PLATE_LIGHT'?[0xffffff,niv?.8:0]:g=='EXT_TL_REVERSE'?[0xffffff,atras?1:0]:/TL_TURN_LR|HL_TURN_LF/.test(g)?[0xff7000,izq?1:0]:/TL_TURN_RR|HL_TURN_RF/.test(g)?[0xff7000,der?1:0]:/BRAKE/.test(g)?[0xff0500,stop]:g=='STOP3'?[0xff0500,freno?1:0]:g=='EXT_HL_HB'?[0xffffff,largas]:g=='EXT_HL_LB'?[0xfff1d8,cortas]:[0,0];
   m.emissive.setHex(c);m.emissiveIntensity=n;piel.material.color.setHex(c);piel.material.opacity=.55*n;piel.visible=n>.02}}

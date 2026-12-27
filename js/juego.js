@@ -28,15 +28,15 @@ if(window.visualViewport)visualViewport.addEventListener('resize',remedir);
 if(window.ResizeObserver)new ResizeObserver(size).observe(R.domElement);
 setInterval(size,500);remedir();
 const hemi=new T.HemisphereLight(0xffffff,0x66704f,.75);scene.add(hemi);
-const sun=new T.DirectionalLight(0xfff0d0,.75);sun.castShadow=true;sun.shadow.mapSize.setScalar(Math.min(MOVIL?2048:4096,R.capabilities.maxTextureSize));
-Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:700});sun.shadow.bias=-.00012;sun.shadow.normalBias=.03;scene.add(sun,sun.target);
+const sun=new T.DirectionalLight(0xfff0d0,.75);sun.castShadow=true;sun.shadow.mapSize.setScalar(Math.min(2048,R.capabilities.maxTextureSize));
+Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:100,far:450});sun.shadow.bias=-.0001;sun.shadow.normalBias=.02;scene.add(sun,sun.target);
 /* segunda luz sin brillo: solo aporta el mapa de sombras de 200 m */
-const solLejos=new T.DirectionalLight(0x000000,0);solLejos.castShadow=true;{const m=matchMedia('(pointer:coarse)').matches?2048:Math.min(4096,R.capabilities.maxTextureSize);solLejos.shadow.mapSize.set(m,m)}
+const solLejos=new T.DirectionalLight(0x000000,0);solLejos.castShadow=true;{const m=matchMedia('(pointer:coarse)').matches?2048:Math.min(2048,R.capabilities.maxTextureSize);solLejos.shadow.mapSize.set(m,m)}
 Object.assign(solLejos.shadow.camera,{left:-205,right:205,top:205,bottom:-205,near:1,far:900});solLejos.shadow.bias=-.0003;solLejos.shadow.normalBias=.2;solLejos.shadow.autoUpdate=false;scene.add(solLejos,solLejos.target);
 const dirSol=new T.Vector3(),dirAnt=new T.Vector3(),centroAnt=new T.Vector3(1e9,0,0),ejeX=new T.Vector3(),ejeY=new T.Vector3(),cen=new T.Vector3();let tSombra=0;
 function sombras(p,ahora){const d=window.solDir||[.45,.8,.3];dirSol.set(d[0],Math.max(.07,d[1]),d[2]).normalize();
  /* el centro avanza de téxel en téxel para que los bordes no tiemblen */
- ejeX.set(dirSol.z,0,-dirSol.x).normalize();ejeY.crossVectors(dirSol,ejeX);const t=80/sun.shadow.mapSize.x,a=p.dot(ejeX),b=p.dot(ejeY);
+ ejeX.set(dirSol.z,0,-dirSol.x).normalize();ejeY.crossVectors(dirSol,ejeX);const t=60/sun.shadow.mapSize.x,a=p.dot(ejeX),b=p.dot(ejeY);
  cen.copy(p).addScaledVector(ejeX,Math.round(a/t)*t-a).addScaledVector(ejeY,Math.round(b/t)*t-b);
  sun.target.position.copy(cen);sun.position.copy(cen).addScaledVector(dirSol,300);
  if(ahora-tSombra>(MOVIL?4000:1000)||centroAnt.distanceTo(p)>(MOVIL?40:15)||dirAnt.distanceTo(dirSol)>.002){tSombra=ahora;centroAnt.copy(p);dirAnt.copy(dirSol);
@@ -120,7 +120,7 @@ let brilloRed=null;
  const[niv,alta,inter,freno,atras]=z,on=Math.floor((now||0)/340)%2==0,pon=(n,i,si)=>u.luces[n][i].visible=!!si;
  for(const i of[0,1]){const lado=i?-1:1,pisca=on&&(inter==lado||inter==2);pon('faro',i,niv==2||alta);u.luces.faro[i].scale.setScalar(alta?1.1:.55);
   pon('piloto',i,niv||freno);u.luces.piloto[i].material.opacity=freno?1:.45;pon('intD',i,pisca);pon('intT',i,pisca);pon('atras',i,atras)}
- if(u.lentes.length){enciendeRival(u.lentes,niv,alta,inter,freno,on);for(const n of['faro','piloto','intD','intT'])u.luces[n].forEach(o=>o.visible=false)}
+ if(u.lentes.length){enciendeRival(u.lentes,niv,alta,inter,freno,on,atras);for(const n of['faro','piloto','intD','intT'])u.luces[n].forEach(o=>o.visible=false)}
  [1,-1].forEach((s,i)=>{const val=z[5+i];if(val>.01&&!u.puertas[s])u.puertas[s]=puertaRival(a,u.idRed,s);const q=u.puertas[s];if(q)q.g.quaternion.setFromAxisAngle(q.eje,q.max*Math.max(0,Math.min(1,val)))})}})();
 const MEC={f40:{max:1.08,t:1.15},m4:{max:1.16,t:1.05},gt3rs:{max:1.14,t:.95},p1:{max:1.12,t:1.6},aventador:{max:1.15,t:1.7}};
 
@@ -919,9 +919,9 @@ window.camaraP=w=>{if(window.prof>-1)return;for(let k=0;k<20&&!union(w.x,w.z,.4)
   window.solDir=alt>0?s:[.35,.8,.45];
   U.sol.value.set(...s);U.cob.value=k;U.estrellas.value=1-dia;U.vto.value.set(Math.sin(clima.dir*.01745),-Math.cos(clima.dir*.01745)).multiplyScalar(clima.viento*.0009);
   U.arriba.value.copy(mezcla(0x050a18,0x2f72b8,dia).lerp(mezcla(0x0b0f18,0x77848f,dia),cubierto));
-  U.horizonte.value.copy(mezcla(0x10192a,0xc4dcec,dia).lerp(C(0xf0925a),ocaso*(1-cubierto)*.8).lerp(mezcla(0x141a24,0xaab2b8,dia),cubierto));
+  U.horizonte.value.copy(mezcla(0x10192a,0xc4dcec,dia).lerp(C(0xf0925a),ocaso*(1-cubierto)*.8).lerp(mezcla(0x141a24,0x93a2b2,dia),cubierto));
   U.luz.value.copy(mezcla(0xff8a3c,0xfff3d6,alt*3).multiplyScalar(alt>-.05?1:0));
-  const vis=Math.max(90,Math.min(600,clima.vis/25));scene.fog.near=vis*.25;scene.fog.far=vis;scene.fog.color.copy(U.horizonte.value);
+  const vis=Math.max(160,Math.min(520,clima.vis/25));scene.fog.near=vis*.2;scene.fog.far=vis;scene.fog.color.copy(U.horizonte.value);
   sun.color.copy(mezcla(0xff9a50,0xfff4e0,alt*3));sun.intensity=n?.07:(.15+1.45*dia)*(1-k*.7);hemi.intensity=n?.16:.3+.2*dia+cubierto*.25;R.toneMappingExposure=1.25-cubierto*.15;
   const w=clima.code,txt=w>=95?'tormenta':w>=80?'chubascos':w>=71&&w<=77?'nieve':w>=61?'lluvia':w>=51?'llovizna':w>=45?'niebla':w>=3?'cubierto':w>=1?'algunas nubes':'despejado';
   rot.textContent='Palma · '+new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})+(conectado?' · '+Math.round(clima.temp)+' °C · '+txt:' · sin datos del tiempo (cielo estimado)')};
@@ -1119,7 +1119,7 @@ const nube=(()=>{const n=128,d=new Uint8Array(n*n*4),p=Array.from({length:18},()
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){let t=1;for(const[a,b]of p)t*=1-.32*Math.max(0,1-Math.hypot(x-a,y-b)/34);
   const borde=Math.max(0,Math.min(1,(62-Math.hypot(x-64,y-64))/24));d.set([255,255,255,Math.round(255*(1-t)*borde)],(y*n+x)*4)}
  const t=new T.DataTexture(d,n,n,T.RGBAFormat);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t})();
-const humos=Array.from({length:320},()=>{const o=new T.Sprite(new T.SpriteMaterial({map:nube,color:0xd6d6d8,transparent:true,depthWrite:false,opacity:0}));o.visible=false;scene.add(o);return{o,t:9,vx:0,vz:0,f:0}});
+const humos=Array.from({length:200},()=>{const o=new T.Sprite(new T.SpriteMaterial({map:nube,color:0xd6d6d8,transparent:true,depthWrite:false,opacity:0}));o.visible=false;scene.add(o);return{o,t:9,vx:0,vz:0,f:0}});
 let nh=0,resto=0;
 
 /* HORA REAL de Palma (Europe/Madrid, con cambio de horario) y noche según la altura del sol */
@@ -1320,6 +1320,7 @@ function desliza([px,pz,pt],now){
   if(!choca()){v*=.5;return}}
  x=px;z=pz;th=pt;v=0}
 function tick(now){
+ const foco=document.hasFocus();if(!foco&&now-last<30){requestAnimationFrame(tick);return}
  const dt=Math.min((now-last)/1000,.05);last=now;
  let s=Math.abs(v);
  const w=leer(),_e=window.entrada=w,gas=window.apie?0:Math.max(k.gas?1:0,w?w.gas:0),brk=window.apie?0:Math.max(k.brk?1:0,w?w.brk:0);
@@ -1369,6 +1370,6 @@ function tick(now){
  if(!MOVIL||now-(tick.g||0)>100){tick.g=now;const g=$('gps').getContext('2d'),c=Math.cos(th)*3,q=Math.sin(th)*3;g.setTransform(1,0,0,1,0,0);g.fillStyle='#23301f';g.fillRect(0,0,540,300);
  g.setTransform(-c,-q,q,-c,270,210);g.drawImage(lienzo,-P.r-x,-P.r-z,2*P.r,2*P.r);window.gpsDibuja&&gpsDibuja(g,x,z,3);
  g.setTransform(1,0,0,1,270,210);g.fillStyle='#ffb000';g.beginPath();g.moveTo(0,-20);g.lineTo(13,14);g.lineTo(0,7);g.lineTo(-13,14);g.fill();if(grande)mapaGrande(g)}}
- if(MOVIL){fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<35?Math.max(Math.min(1.25,devicePixelRatio),pr-.25):fps>56?Math.min(pr+.25,devicePixelRatio,2):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
+ if(!foco){fpsN=0;fpsT=now}else{fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<35?Math.max(Math.min(MOVIL?1.25:1,devicePixelRatio),pr-.25):fps>56?Math.min(pr+.25,devicePixelRatio,2):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
  pintaRetro();R.render(scene,camera);requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
