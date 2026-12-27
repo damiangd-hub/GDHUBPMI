@@ -57,7 +57,7 @@ function postura(P){const yq=new Q().setFromAxisAngle(new V(0,1,0),P.yaw),eu=(x,
   gira(c,W[b].clone().slerp(agarre,Math.max(0,Math.min(1,P.vol||0))))});
  [[11,12,13,1,0],[14,15,16,-1,1]].forEach(([a,b,c,s,k_])=>{const h=lugar(a,0,P.cad);ik(a,b,c,h,P.pies[k_],fr.clone().addScaledVector(lat,s*.12),new V(0,0,1));gira(c,eu(P.punta[k_],0,0))})}
 /* ---- estado ---- */
-let modoP='coche',px=0,pz=0,ang=0,vel=0,fase=0,reloj=0,sec=null,nueva=true,joy=[0,0],boton2=false,antesPad=false,puertaAntes=false,inerL=0,lad=0,inc=0;
+let modoP='coche',py=0,px=0,pz=0,ang=0,vel=0,fase=0,reloj=0,sec=null,nueva=true,joy=[0,0],boton2=false,antesPad=false,puertaAntes=false,inerL=0,lad=0,inc=0;
 const tec={},camA=new V(),html=document.documentElement;
 const coch=(x_,y,z_)=>{const c=window.carroc;return c.localToWorld(new V(x_,y,z_))};
 const suelo=(x_,y,z_)=>{const p=coch(x_,0,z_);p.y=y;return p};
@@ -193,15 +193,17 @@ window.persona=(dt,w)=>{if(!window.carroc)return;window.carroc.updateWorldMatrix
   vel+=(meta-vel)*(1-Math.exp(-(meta>vel?4:7)*dt));
   if(m_>.1){const rumbo=camA.lengthSq()?Math.atan2(px-camA.x,pz-camA.z):ang,quiere=rumbo+Math.atan2(-mx,my),dif=Math.atan2(Math.sin(quiere-ang),Math.cos(quiere-ang));ang+=dif*(1-Math.exp(-9*dt));inerL=Math.max(-.16,Math.min(.16,-dif*vel*.05))}else inerL=0;
   let nx=px+Math.sin(ang)*vel*dt,nz=pz+Math.cos(ang)*vel*dt;
-  if(!libreA(nx,nz)){if(libreA(nx,pz))nz=pz;else if(libreA(px,nz))nx=px;else{nx=px;nz=pz;vel=0}}
+  const I=window.inter,h_=I?.alt(nx,nz,py);if(h_!==undefined){if(h_===null){nx=px;nz=pz;vel=0}else py=h_}
+  else if(!libreA(nx,nz)){if(libreA(nx,pz))nz=pz;else if(libreA(px,nz))nx=px;else{nx=px;nz=pz;vel=0}}
   const dx=nx-x,dz=nz-z,lx=dx*Math.cos(th)-dz*Math.sin(th),lz=dx*Math.sin(th)+dz*Math.cos(th);
   if(Math.abs(lx)<1.2&&Math.abs(lz)<2.55){nx=px;nz=pz;const fx=Math.sin(ang)*vel*dt,fz=Math.cos(ang)*vel*dt;
    for(const[a,b]of[[fx,0],[0,fz]]){const X_=px+a-x,Z_=pz+b-z;if(Math.abs(X_*Math.cos(th)-Z_*Math.sin(th))>=1.2||Math.abs(X_*Math.sin(th)+Z_*Math.cos(th))>=2.55){nx=px+a;nz=pz+b;break}}}
-  px=nx;pz=nz;P=andando(px,pz,ang,vel,dt);
+  px=nx;pz=nz;if(I){const az=I.arrastre(px,pz,py,dt),h2=az?I.alt(px,pz+az,py):null;if(typeof h2=='number'){pz+=az;py=h2}}P=andando(px,pz,ang,vel,dt);P.cad.y+=py;for(const v_ of[...P.manos,...P.pies])v_.y+=py;
   const k_=1-Math.exp(-6*dt);lad+=(inerL-lad)*k_;inc+=(Math.max(-.1,Math.min(.14,(meta-vel)*.05))-inc)*k_;P.lado+=lad;P.incl+=inc}
  postura(ult=P);
  /* cámara orbital: se arrastra con el ratón o el dedo y no atraviesa paredes */
  const a=th+giro,R_=(modoP=='sec'?4.2:3.4)*zoom,cx=px-Math.sin(a)*R_*(modoP=='sec'?.35:1)+(modoP=='sec'?Math.cos(th)*R_*.9:0),cz=pz-Math.cos(a)*R_*(modoP=='sec'?.35:1)-(modoP=='sec'?Math.sin(th)*R_*.9:0),t_=cruce(px,pz,cx,cz,2),q=t_<1?Math.max(.25,t_-.1):1;
- const obj=new V(px+(cx-px)*q,1.55+elev*2.2,pz+(cz-pz)*q);if(nueva){camA.copy(camera.position);nueva=false}camA.lerp(obj,1-Math.exp(-(modoP=='sec'?3:8)*dt));
- camera.position.copy(camA);camera.lookAt(px,1.15,pz)};
+ const obj=new V(px+(cx-px)*q,py+1.55+elev*2.2,pz+(cz-pz)*q);
+ if(py<-.05){obj.set(px-Math.sin(a)*2.4,py+2.15+Math.max(0,Math.min(.9,elev)),pz-Math.cos(a)*2.4);const lx=obj.x-window.inter.X,lz=obj.z-window.inter.Z,w=py>-5.9&&lz>-6?3.4:py<-12&&lz<-30?3.8:15.5;obj.x=window.inter.X+Math.max(-w,Math.min(w,lx))}if(nueva){camA.copy(camera.position);nueva=false}camA.lerp(obj,1-Math.exp(-(modoP=='sec'?3:8)*dt));
+ camera.position.copy(camA);camera.lookAt(px,py+1.15,pz)};
 })().catch(e=>console.warn('personaje',e));
