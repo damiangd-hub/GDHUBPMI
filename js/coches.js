@@ -184,7 +184,6 @@ function creaRetro(){const C=RETRO[ACTUAL.id],W=MOVIL?384:640,H=W*3/8,rt=new T.W
   const g=new T.Group();g.add(new T.Mesh(geo(V,I,U),vidrio),new T.Mesh(geo(M,J),marco));window.carroc.add(g);
   lista.push({g,lado,c:[cx,cy,za(cx,cy)],puesto:!lado})}
  retro={rt,cam,lista,n:0}}
-const tmpA=new T.Vector3(),tmpB=new T.Vector3(),tmpQ=new T.Quaternion();
 function pintaRetro(){if(!window.carroc||!RETRO[ACTUAL.id])return;if(!retro)creaRetro();
  /* los espejos laterales viajan con su puerta */
  if(piezasAb)for(const e of retro.lista)if(!e.puesto){const q=piezasAb.find(q=>q.s===e.lado);if(q&&!q.val){if(q.test(...e.c))q.g.attach(e.g);e.puesto=true}}

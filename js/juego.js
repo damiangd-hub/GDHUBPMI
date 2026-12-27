@@ -15,6 +15,7 @@ C.lights_fragment_begin=antes.replace(/#if defined\( USE_SHADOWMAP \) && \( UNRO
 		}
 		#endif`);
 if(C.lights_fragment_begin==antes)console.warn('sombras lejanas no aplicadas')}
+const tmpA=new T.Vector3(),tmpB=new T.Vector3(),tmpQ=new T.Quaternion();
 const scene=new T.Scene();scene.background=new T.Color(0x9fc4dc);scene.fog=new T.Fog(0x9fc4dc,120,450);
 const camera=new T.PerspectiveCamera(62,1,.1,900);
 // El lienzo ocupa siempre toda la pantalla por CSS; el búfer sigue su tamaño real (iOS da medidas antiguas al girar)
@@ -1321,7 +1322,7 @@ function desliza([px,pz,pt],now){
  x=px;z=pz;th=pt;v=0}
 function tick(now){
  const foco=document.hasFocus();if(!foco&&now-last<30){requestAnimationFrame(tick);return}
- const dt=Math.min((now-last)/1000,.05);last=now;
+ const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;
  let s=Math.abs(v);
  const w=leer(),_e=window.entrada=w,gas=window.apie?0:Math.max(k.gas?1:0,w?w.gas:0),brk=window.apie?0:Math.max(k.brk?1:0,w?w.brk:0);
  const antes_v=v,antes_th=th;
