@@ -42,3 +42,9 @@ async function cargarSonido(){const base=await datos('sonido'),D=afinaSonido(ACT
  const bucle=(buf,dest,n)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.loop=true;g.gain.value=0;s.connect(g);g.connect(dest||au.sal);if(n){s.loopStart=.1;s.loopEnd=.1+n}s.start(0,n?.1:0);return{s,g}};
  for(const l of['on','off'])au[l]=await Promise.all(D[l].map(async([r,b,n])=>Object.assign(bucle(await dec(b),busMotor(),n),{r})));
  au.pet=await Promise.all(D.pet.map(dec));au.claxon=bucle(await dec(D.horn),null,D.hornN).g;au.listo=true}
+/* choque: muestra grabada; volumen y tono según la velocidad del impacto */
+let bufChoque=null,cargandoChoque=false;
+function cargaChoque(){if(cargandoChoque||!au)return;cargandoChoque=true;const b=Uint8Array.from(atob(DATOS["sonido-choque"]),c=>c.charCodeAt(0));au.c.decodeAudioData(b.buffer,d=>bufChoque=d,()=>cargandoChoque=false)}
+const esperaChoque=setInterval(()=>{if(typeof au!='undefined'&&au){cargaChoque();clearInterval(esperaChoque)}},500);
+function choque(vel){if(!bufChoque){cargaChoque();return soplo(.9)}
+ const f=Math.min(1,Math.abs(vel)/30),o=au.c.createBufferSource(),g=au.c.createGain();o.buffer=bufChoque;o.playbackRate.value=1.04-f*.1+Math.random()*.04;g.gain.value=.35+.65*f;o.connect(g);g.connect(au.sal);o.start()}

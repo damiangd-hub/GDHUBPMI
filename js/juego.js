@@ -1321,7 +1321,7 @@ addEventListener('keydown',e=>{if(!e.repeat&&e.key.toLowerCase()=='v')vista()});
 let ultimoRoce=-1e9;
 function desliza([px,pz,pt],now){
  const dx=x-px,dz=z-pz,nuevo=now-ultimoRoce>400,fuerte=nuevo&&Math.abs(v)>8;ultimoRoce=now;vy=guin=0;
- if(fuerte){golpes++;aviso('¡Golpe!');if(au)soplo(.9)}
+ if(fuerte){golpes++;aviso('¡Golpe!');if(au)choque(v)}
  for(const a of[.2,-.2,.45,-.45,.75,-.75,1.1,-1.1,1.35,-1.35]){const c=Math.cos(a),q=Math.sin(a);
   x=px+(dx*c+dz*q)*c;z=pz+(dz*c-dx*q)*c;th=pt+a*.12;
   if(!choca()){v*=1-(1-c)*(nuevo?.5:.03);return}}

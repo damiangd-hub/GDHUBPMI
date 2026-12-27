@@ -13,11 +13,7 @@ for(let i=0;i<44;i++){const a=i/44*6.283;if(i%11<2)continue;const q=add(new T.Ic
 /* arbolado: copas de hoja y palmeras */
 const hoja=c=>M(c,{alphaTest:.5,side:T.DoubleSide,map:tx(g=>{for(let i=0;i<600;i++){const a=Math.random()*7,r=Math.sqrt(Math.random())*116;g.fillStyle=`hsl(0,0%,${65+Math.random()*35}%)`;g.beginPath();g.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,12,6,a*3,0,7);g.fill()}})});
 const sitios=[];for(let r=13,j=0;r<=42;r+=6.5)for(let a=3.5;a<6.1;a+=7/r,j++){const x=X+Math.cos(a)*r+azar(j)*3-1.5,z=Z+Math.sin(a)*r+azar(j+3)*3-1.5;if(window.libre(x,z,1.5))sitios.push([x,z,j])}
-const planos=[];for(let i=0;i<14;i++){const g=new T.PlaneGeometry(3.4,3.4);g.rotateX((i%3-1)*.7);g.rotateY(i*.9);g.translate(Math.sin(i*2.4)*1.9,(i%5)*.65-1,Math.cos(i*2.4)*1.9);planos.push(g)}
-const O=new T.Object3D(),inst=(geo,m,l,f)=>{const im=new T.InstancedMesh(geo,m,l.length);l.forEach((p,i)=>{O.rotation.set(0,0,0);O.scale.setScalar(1);f(p,i);O.updateMatrix();im.setMatrixAt(i,O.matrix)});im.castShadow=true;im.frustumCulled=false;scene.add(im)};
-const esc=p=>.85+azar(p[2]+1)*.5;
-inst(new T.CylinderGeometry(.18,.3,4.4,8),M(0x6a5a48),sitios,p=>{O.position.set(p[0],2.2,p[1])});
-[0x4f7030,0x3d5a2a,0x9a7a3c].forEach((c,t)=>{const m=hoja(c),l=sitios.filter(p=>p[2]%3==t);planos.forEach(g=>inst(g,m,l,p=>{O.position.set(p[0],5.4*esc(p),p[1]);O.scale.setScalar(esc(p));O.rotation.y=p[2]}))});
+for(const p of sitios)arbolZ(p[0],p[1],p[2],.9+(p[2]%5)*.08);
 for(const p of sitios)pared(p[0]-.25,p[1],p[0]+.25,p[1],4);
 /* celosía triangulada de la Intermodal */
 const cel=(rx)=>M(0xc9a988,{side:T.DoubleSide,alphaTest:.5,metalness:.3,map:tx(g=>{g.strokeStyle='#fff';g.lineWidth=13;for(let y=0;y<=256;y+=64){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke()}for(let x=-256;x<=512;x+=64){g.beginPath();g.moveTo(x,0);g.lineTo(x+128,256);g.moveTo(x,0);g.lineTo(x-128,256);g.stroke()}},rx,2)});

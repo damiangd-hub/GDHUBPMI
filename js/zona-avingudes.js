@@ -33,18 +33,13 @@ for(const g of[.785,-.785])for(let t=-6;t<=6;t+=2){const l=2*(7.5-Math.abs(t));c
 /* acera de Aragó: bicis públicas, quiosco, semáforos y jardinera triangular */
 const u=[-.56,.83],v=[-.83,-.56],W=(d,o)=>[82+u[0]*d+v[0]*o,-282+u[1]*d+v[1]*o],ang=Math.atan2(-u[1],u[0]);
 const neg=M(0x1c1d1f),colores=[M(0x49b8b0),M(0xd9508a)];
-for(let i=0;i<14;i++){const d=3+i*1.3,[x,z]=W(d,6.6);add(new T.CylinderGeometry(.06,.06,.9,8),metal,x,.45,z);
- if(i%3==2)continue;const[bx,bz]=W(d,7.4),g=new T.Group();g.position.set(bx,0,bz);g.rotation.y=ang+1.571;scene.add(g);
- const pon=(geo,m,px,py,rz)=>{const o=new T.Mesh(geo,m);o.position.set(px,py,0);o.rotation.z=rz||0;g.add(o)};
- for(const s of[-.55,.55])pon(new T.TorusGeometry(.33,.035,6,18),neg,s,.36);const m=colores[i%4==1?1:0];
- pon(new T.BoxGeometry(.85,.07,.06),m,0,.55,.35);pon(new T.BoxGeometry(.5,.25,.1),m,-.5,.55);pon(new T.BoxGeometry(.05,.65,.05),m,.48,.7,.2);pon(new T.BoxGeometry(.25,.07,.14),neg,-.25,.9);pon(new T.BoxGeometry(.05,.05,.5),neg,.4,1.05)}
 {const[x,z]=W(2,8.5);add(new T.CylinderGeometry(1.1,1.1,2.6,8),M(0x1f4a38),x,1.3,z);add(new T.ConeGeometry(1.8,.8,8),M(0x2d6650),x,3,z);add(new T.SphereGeometry(.18),metal,x,3.55,z);pared(x-1,z,x+1,z,2.6)}
-for(const[x,z]of[W(0,6.3),[91,-314],[108,-297]]){add(new T.CylinderGeometry(.09,.11,3.6,8),M(0x2f4f3a),x,1.8,z);caja(.35,.95,.3,M(0xe0a81c),x,3.9,z);['#ff2a1a','#3a3000','#063'].forEach((c,i)=>add(new T.SphereGeometry(.1),new T.MeshBasicMaterial({color:c}),x,4.2-i*.3,z+.16));pared(x-.15,z,x+.15,z,4)}
+for(const[x,z]of[W(0,6.3),[91,-314],[108,-297]])semaforo(x,z,Math.atan2(96-x,-301-z));
 {const sh=new T.Shape([[0,0],[9,2.2],[9,-2.2]].map(p=>new T.Vector2(...p)));add(new T.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false}).rotateX(-Math.PI/2),M(0x6b3f2c),70,0,-297);
  for(let i=0;i<120;i++){const t=2+(i*.618%1)*6.6,s=((i*.377%1)-.5)*t*.4;add(new T.IcosahedronGeometry(.2+(i%5)*.05),M([0x4d7a33,0x6f9440,0x7b5aa6,0xc8702c][i%11<8?i%2:2+i%2],{flatShading:true}),70+t,.55,-297+s)}}
 /* plátanos de sombra */
 const hoja=M(0x6f8f3c,{alphaTest:.5,side:T.DoubleSide,map:tx(g=>{for(let i=0;i<600;i++){const a=Math.random()*7,r=Math.sqrt(Math.random())*116;g.fillStyle=`hsl(0,0%,${65+Math.random()*35}%)`;g.beginPath();g.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,12,7,a*3,0,7);g.fill()}})}),tronco=M(0xa59c86);
 const hecho=[];for(const[p,an]of P.c.filter(c=>/Arag|Rossell/.test(c[3])))for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;for(let d=0;d<L;d+=8)for(const s of[-1,1]){const x=a[0]+dx/L*d-dz/L*s*(an/2+1.6),z=a[1]+dz/L*d+dx/L*s*(an/2+1.6);
  if(Math.hypot(x-96,z+301)>90||!window.libre(x,z,1)||hecho.some(h=>Math.hypot(h[0]-x,h[1]-z)<6))continue;hecho.push([x,z]);
- add(new T.CylinderGeometry(.14,.24,4.6,8),tronco,x,2.3,z);for(let k=0;k<10;k++){const q=add(new T.PlaneGeometry(3,3),hoja,x+Math.sin(k*2.4)*1.6,5.2+(k%4)*.6,z+Math.cos(k*2.4)*1.6,k*.9);q.rotation.x=(k%3-1)*.7}pared(x-.2,z,x+.2,z,4)}}
+ arbolZ(x,z,hecho.length);pared(x-.2,z,x+.2,z,4)}}
 }

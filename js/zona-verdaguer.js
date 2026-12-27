@@ -32,8 +32,7 @@ const goma=M(0x222325),gris=M(0x676b6e,{metalness:.3,roughness:.6});
 /* árboles con alcorque */
 const hojas=M(0xffffff,{map:lienzoT(256,256,x=>{for(let i=0;i<700;i++){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*118;x.fillStyle=`hsl(${82+Math.random()*30},45%,${20+Math.random()*25}%)`;x.beginPath();x.ellipse(128+Math.cos(a)*r,128+Math.sin(a)*r,11,5,a*3,0,7);x.fill()}}),alphaTest:.5,side:T.DoubleSide}),corteza=M(0x6b5b4a);
 for(let d=-62,n=0;d<=54;d+=9,n++){if(Math.abs(d)<12)continue;const l=6.8,e=.85+(n%3)*.12;
- piso(1.3,1.3,pintura(0x4a3a2b),d,l,.075);malla(new T.CylinderGeometry(.09,.15,3,8),corteza,d,1.5,l);
- for(let i=0;i<9;i++){const q=malla(new T.PlaneGeometry(2.4*e,2.4*e),hojas,d+Math.sin(i*2.4)*.7,3.4*e+(i%3)*.45,l+Math.cos(i*2.4)*.7,i*.7);q.rotation.x=(i%3-1)*.6}
+ piso(1.3,1.3,pintura(0x4a3a2b),d,l,.075);arbolZ(...W(d,l),n,e*.75);
  pared(...W(d-.15,l),...W(d+.15,l),3)}
 /* bancos de madera */
 const madera=M(0x8a5a32);
