@@ -29,11 +29,11 @@ void main(){vec3 c=texture2D(t,v).rgb;
  vec2 d=v-.5;c*=1.-dot(d,d)*.32;
  c+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;
  gl_FragColor=vec4(c,1.);}`);
-let rt,A,A2,B,B2,w=0,h=0;
+let rt,A,A2,B,B2,w=0,h=0,muestras=4;
 const nuevo=(x,y)=>new T.WebGLRenderTarget(x,y,{depthBuffer:false});
 function mide(){R.getDrawingBufferSize(tam);if(tam.x===w&&tam.y===h)return;w=tam.x;h=tam.y;
  for(const r of[rt,A,A2,B,B2])r&&r.dispose();
- rt=new T.WebGLMultisampleRenderTarget(w,h);rt.samples=4;
+ rt=new T.WebGLMultisampleRenderTarget(w,h);rt.samples=muestras;
  const q=n=>[Math.max(1,w/n|0),Math.max(1,h/n|0)];
  A=nuevo(...q(4));A2=nuevo(...q(4));B=nuevo(...q(8));B2=nuevo(...q(8))}
 const pasa=(m,destino)=>{quad.material=m;R.setRenderTarget(destino);dibuja(esc,cam)};
@@ -46,5 +46,5 @@ R.render=(s,c)=>{
  borra(desenfoque,A,B2,1/B.width,0);borra(desenfoque,B2,B,0,1/B.height);
  Object.assign(final.uniforms.t,{value:rt.texture});final.uniforms.a.value=A.texture;final.uniforms.b.value=B.texture;final.uniforms.p.value.set(1/w,1/h);
  pasa(final,null)};
-window.graficos={activa:v=>activo=v,u:final.uniforms};
+window.graficos={activa:v=>activo=v,msaa:n=>{if(n!==muestras){muestras=n;w=0}},u:final.uniforms};
 })();

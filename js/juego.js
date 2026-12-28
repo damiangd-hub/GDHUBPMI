@@ -144,14 +144,14 @@ let retro=null;
 
 
 /* BASEPLATE: suelo plano sin obstáculos */
-const INICIO=[0,0,0];
-const cruce=()=>1,chocaMapa=()=>false;
+const INICIO=window.SALIDA||[0,0,0];
+const cruce=()=>1,chocaMapa=r=>!!window.chocaMapaReal?.(r);
 {const t=tex(256,256,(g,w,h)=>{g.fillStyle='#6b6f73';g.fillRect(0,0,w,h);g.strokeStyle='#8b9095';g.lineWidth=3;g.strokeRect(0,0,w,h)},1000,1000);
  const m=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.MeshStandardMaterial({map:t,roughness:.95,envMapIntensity:.3}));
- m.rotation.x=-Math.PI/2;m.receiveShadow=true;scene.add(m)}
+ m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m)}
 {const c=document.createElement('div');c.style.cssText='order:99;max-width:230px;margin-top:4px;padding:8px 10px;border-top:1px solid #ffffff30;font-size:11px;line-height:1.5';
 const a=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener" style="color:var(--luz)">'+t+'</a>';
-c.innerHTML='<b>Créditos</b><br>Personaje: «Male Body» de Alexander Antipov (Sketchfab, CC BY 4.0), simplificado y coloreado. McLaren P1: «McLaren P1» de vecarz (Sketchfab, CC BY 4.0), adaptado<br>BMW M4: «BMW M4 Modified Widebody @knitro_builds» de '+a('https://sketchfab.com/3d-models/bmw-m4-modified-widebody-knitro-builds-6e325ec23a0f41c08366472b34b8f8c8','knitro_builds')+' ('+a('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+'), optimizado<br>Motor 3D: '+a('https://threejs.org','three.js')+' (MIT)';
+c.innerHTML='<b>Créditos</b><br>Mapa: © colaboradores de OpenStreetMap (ODbL), extracto de Geofabrik. Personaje: «Male Body» de Alexander Antipov (Sketchfab, CC BY 4.0), simplificado y coloreado. McLaren P1: «McLaren P1» de vecarz (Sketchfab, CC BY 4.0), adaptado<br>BMW M4: «BMW M4 Modified Widebody @knitro_builds» de '+a('https://sketchfab.com/3d-models/bmw-m4-modified-widebody-knitro-builds-6e325ec23a0f41c08366472b34b8f8c8','knitro_builds')+' ('+a('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+'), optimizado<br>Motor 3D: '+a('https://threejs.org','three.js')+' (MIT)';
 c.innerHTML+='<div style=\"margin-top:8px;opacity:.7\">Versión beta '+VERSION+'</div>';
 document.getElementById('menu').appendChild(c)}
 /* CIELO: posición del sol, nubes, estrellas y planetas */
@@ -596,6 +596,6 @@ function paso(now){
  $('km').textContent=(dist/1000).toFixed(2)+' km';
  {reloj_();
  $('fuel').value=Math.max(0,1-dist/40000);$('lim').className=s*3.6>80?'on':''}
-  if(!foco){fpsN=0;fpsT=now}else{fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<35?Math.max(Math.min(MOVIL?1.25:1,devicePixelRatio),pr-.25):fps>56?Math.min(pr+.25,devicePixelRatio,window.prMax||2):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
+  if(!foco){fpsN=0;fpsT=now}else{fpsN++;const d_=now-fpsT;if(d_>2000){const fps=fpsN*1000/d_,n_=d_>4000?pr:fps<35?Math.max(Math.min(MOVIL?1.25:1,devicePixelRatio),pr-.25):fps>56?Math.min(pr+.25,Math.max(devicePixelRatio,window.prSuper||0),window.prMax||2):pr;if(n_!==pr)R.setPixelRatio(pr=n_);fpsN=0;fpsT=now}}
  pintaRetro()}
 requestAnimationFrame(tick);

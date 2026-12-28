@@ -5,14 +5,15 @@ const menu=$('menu');
 const boton=(texto,fn,donde)=>{const b=document.createElement('button');b.textContent=texto;b.onclick=()=>{b.blur();fn(b)};(donde||menu).appendChild(b);return b};
 
 /* 1. PRESETS */
-const PRE={rp:{nombre:'RP / Doble ventana',post:false,sombra:1024,pr:1,grano:0},alto:{nombre:'Alto',post:true,sombra:2048,pr:1.5,grano:0},cine:{nombre:'FH Cinema',post:true,sombra:2048,pr:2,grano:.035}};
-let preset=lee('preset','alto');if(!PRE[preset])preset='alto';
+const PRE={rp:{nombre:'RP / Doble ventana',post:false,sombra:1024,pr:1,grano:0},alto:{nombre:'Alto',post:true,sombra:2048,pr:1.5,grano:0},cine:{nombre:'FH Cinema',post:true,sombra:2048,pr:2,grano:.035},ultra:{nombre:'Ultra (PC)',post:true,sombra:4096,pr:2.5,superm:1.75,msaa:8,grano:0}};
+let preset=lee('preset','alto');if(!PRE[preset]||MOVIL&&preset==='ultra')preset='alto';
 let activo;
 function aplica(){const id=!MOVIL&&innerWidth<900?'rp':preset,P_=PRE[id];if(id===activo)return;activo=id;
- window.prMax=P_.pr;pr=Math.min(devicePixelRatio,P_.pr);R.setPixelRatio(pr);
+ window.prMax=P_.pr;window.prSuper=P_.superm||0;pr=Math.min(Math.max(devicePixelRatio,window.prSuper),P_.pr);R.setPixelRatio(pr);
  sun.shadow.mapSize.set(P_.sombra,P_.sombra);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
- if(window.graficos){window.graficos.activa(P_.post);window.graficos.u.g.value=P_.grano}}
-const bp=boton('',()=>{const l=Object.keys(PRE);preset=l[(l.indexOf(preset)+1)%3];pone('preset',preset);rotulaP();aplica()});
+ window.ultra?.(id==='ultra');
+ if(window.graficos){window.graficos.msaa(P_.msaa||4);window.graficos.activa(P_.post);window.graficos.u.g.value=P_.grano}}
+const bp=boton('',()=>{const l=Object.keys(PRE).filter(i=>!MOVIL||i!=='ultra');preset=l[(l.indexOf(preset)+1)%l.length];pone('preset',preset);rotulaP();aplica()});
 const rotulaP=()=>bp.textContent='Preset: '+PRE[preset].nombre;rotulaP();aplica();addEventListener('resize',aplica);
 let expo=+lee('expo',1)||1;
 const be=boton('',()=>{expo=expo>=1.2?.8:Math.round((expo+.1)*10)/10;pone('expo',expo);exp()});
