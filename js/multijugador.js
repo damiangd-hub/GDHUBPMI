@@ -1,8 +1,8 @@
 
 /* === MULTIJUGADOR P2P (hasta 5) === */
-const APP='ruta-palma-mp-v1',MAX=5,HZ=15,SIN_SENAL=4000,CADUCA=15000;
+const APP='ruta-baseplate-mp-v1',MAX=5,HZ=15,SIN_SENAL=4000,CADUCA=15000;
 const COL=['#ff3b5c','#22d3ee','#a3e635','#c084fc'];
-const R0=(()=>{try{return DATOS.palma.r}catch{return 707}})();
+const R0=(()=>{return 707})();
 window.mapBounds=window.mapBounds||{minX:-R0,maxX:R0,minZ:-R0,maxZ:R0};
 let nombre='Piloto '+(100+Math.random()*900|0);
 try{nombre=localStorage.getItem('mp-nombre')||nombre}catch{}
@@ -273,14 +273,6 @@ function pintarTab(){const t=Date.now();leerLocal();
 const tab=ver=>{if(ver)pintarTab();$m('mpTab').hidden=!ver};
 addEventListener('keydown',e=>{if(e.key=='Tab'){e.preventDefault();tab(true)}});
 addEventListener('keyup',e=>{if(e.key=='Tab'){e.preventDefault();tab(false)}});
-
-/* minimapa: envuelve el gancho del juego; tu flecha se pinta después, encima */
-const antes=window.gpsDibuja;
-window.gpsDibuja=(g,ox,oz,e)=>{antes?.(g,ox,oz,e);g.save();
- for(const p of[...peers.values(),...convoy.values()]){if(!p.current)continue;let dx=p.current.x-ox,dz=p.current.z-oz;
-  const max=75/e,r=Math.hypot(dx,dz);if(!document.getElementById('mapa').classList.contains('grande')&&r>max){dx*=max/r;dz*=max/r}
-  g.beginPath();g.arc(dx,dz,9/e,0,7);g.fillStyle=p.color;g.fill();g.lineWidth=2.5/e;g.strokeStyle='#fff';g.stroke()}
- g.restore()};
 
 /* interpolación */
 let ant=performance.now();

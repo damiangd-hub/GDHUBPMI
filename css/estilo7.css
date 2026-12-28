@@ -7,13 +7,13 @@ button:disabled{opacity:.45;cursor:default}
 button[aria-pressed="true"]:not(html.movil .pad button){border-color:#ffb000!important}
 
 /* la línea del tiempo se parte en dos en vez de cortarse */
-#rot small{white-space:normal}
 
-/* móvil: rótulo compacto, mapa ajustado y botón de bajar bajo el mapa, sin tapar pedales ni marchas */
+
+
 @media(orientation:landscape){html.movil{--mw:clamp(120px,19vw,165px)}}
-html.movil #rot{min-height:0;padding:3px 8px}
-html.movil #rot b{font-size:12px;line-height:15px}
-html.movil #rot span,html.movil #rot small{font-size:9px;line-height:11px}
-html.movil #rot small{white-space:nowrap}
+
+
+
+
 html.movil #bajar{top:calc(18px + var(--mw)*.6 + env(safe-area-inset-top,0px))!important;right:calc(10px + env(safe-area-inset-right,0px))!important;padding:8px 10px;font-size:13px!important}
 @media(orientation:portrait){html.movil #bajar{top:calc(124px + env(safe-area-inset-top,0px))!important}}

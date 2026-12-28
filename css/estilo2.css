@@ -1,12 +1,12 @@
 
 :root{--mw:clamp(140px,22vw,270px)}
-#mapa,html.movil #mapa{left:auto;bottom:auto;right:10px;top:calc(10px + env(safe-area-inset-top,0px));width:var(--mw);height:calc(var(--mw)*.6)}
+
 #top{left:64px;right:auto;transform:none;justify-content:flex-start;width:max-content;max-width:calc(100vw - var(--mw) - 90px)}
 #evo,html #evo{left:50%;right:auto;top:auto;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(540px,96vw,88vh);height:auto;aspect-ratio:1008/398}
 @media(pointer:coarse){#evo,html #evo{width:max(230px,min(460px,calc(100vw - 350px)))}}
 @media(pointer:coarse) and (orientation:portrait){#evo,html #evo{width:96vw;bottom:calc(108px + env(safe-area-inset-bottom,0px))}}
 #top button.pad-on{margin-bottom:9px}
 #top button.pad-on::after{display:block!important;right:auto;left:50%;top:auto;bottom:-13px;transform:translateX(-50%) skewX(9deg);min-width:17px;padding:2px 4px;border-radius:9px;background:#e9eef2;color:#0b0e12;font:800 9px/11px system-ui;opacity:1;white-space:nowrap}
-#mapa{cursor:zoom-in}
-#mapa.grande,html.movil #mapa.grande{inset:0!important;width:100%!important;height:100%!important;z-index:15;border:0;border-radius:0;cursor:zoom-out}
-#mapa.grande #gps{width:100%;height:100%}
+
+
+

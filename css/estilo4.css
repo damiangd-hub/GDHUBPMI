@@ -15,13 +15,13 @@ html.movil #top button::after{display:none}
 html.movil #ocultar{left:calc(10px + var(--sl))!important}
 html.movil #top{left:calc(64px + var(--sl))}
 html.movil #menu{left:calc(10px + var(--sl))}
-html.movil #mapa{right:calc(10px + var(--sr))}
+
 @media(orientation:landscape){
  html.movil #evo{width:min(660px,calc(100vw - 4*var(--b) - 64px - var(--sl) - var(--sr)));bottom:calc(8px + var(--sb))}}
 @media(orientation:portrait){
  html.movil{--mw:110px}
  html.movil #evo{width:96vw;bottom:calc(var(--b)*1.25 + 82px + var(--sb))}
  html.movil #top{max-width:calc(100vw - var(--mw) - 84px - var(--sl) - var(--sr))}
- html.movil #calle{top:calc(150px + env(safe-area-inset-top,0px));max-width:90vw}
+
  html.movil #meteo{top:calc(180px + env(safe-area-inset-top,0px));max-width:90vw}
  html.movil #aviso{top:210px!important}}

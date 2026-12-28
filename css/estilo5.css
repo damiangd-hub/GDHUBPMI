@@ -5,7 +5,7 @@ html.movil #top button{width:38px;height:40px}
 #top button,#ocultar{border:1px solid #ffffff38!important;border-bottom:3px solid #35d6ff!important;border-radius:4px;background:linear-gradient(160deg,#2b3a4ed9,#070b12e6 60%)!important;box-shadow:0 3px 10px #0007,inset 0 1px 0 #ffffff30;color:#fff}
 #top button.on{border-bottom-color:#ffb000!important;background:linear-gradient(160deg,#ffb000,#c65300)!important}
 html.movil #ocultar{width:40px;height:40px;padding:0;transform:skewX(-9deg);font-size:19px}
-#mapa:not(.grande){border:1px solid #ffffff55!important;border-bottom:3px solid #35d6ff!important;border-radius:6px!important;box-shadow:0 4px 14px #0008}
+
 
 html.movil .pad button{--c:#35d6ff;position:relative;isolation:isolate;background:none!important;border:0!important;color:#fff;font:italic 700 17px 'Chakra Petch',system-ui,sans-serif!important;text-transform:uppercase;letter-spacing:.5px;text-shadow:0 2px 4px #000a;transition:transform .07s}
 html.movil .pad button::before{content:'';position:absolute;inset:0;z-index:-1;transform:skewX(-7deg);border-radius:12px;border:1.5px solid #ffffff55;border-bottom:4px solid var(--c);background:linear-gradient(165deg,#ffffff2b,#0a101a99 45%,#05080ebb);box-shadow:0 6px 16px #0007,inset 0 0 18px #ffffff14}
@@ -19,9 +19,9 @@ html.movil #izq,html.movil #der{font-size:0!important}
 #izq::after,#der::after{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;border:solid #fff;border-width:0 0 7px 7px;transform:translate(-25%,-50%) rotate(45deg);filter:drop-shadow(0 0 5px #35d6ff)}
 #der::after{border-width:7px 7px 0 0;transform:translate(-75%,-50%) rotate(45deg)}
 
-#calle,#meteo{display:none!important}
-#rot{position:fixed;z-index:5;pointer-events:none;box-sizing:border-box;min-height:40px;padding:4px 10px;text-align:center;color:#fff;font-family:'Chakra Petch',system-ui,sans-serif;background:linear-gradient(160deg,#2b3a4ed9,#070b12e6 60%);border:1px solid #ffffff38;border-bottom:3px solid #ffb000;border-radius:4px;box-shadow:0 3px 10px #0007}
-#rot div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#rot b{display:block;font-size:14px;line-height:17px}
-#rot span{display:block;font-size:11px;line-height:14px;color:#cfe9f5}
-#rot small{display:block;font-size:9.5px;line-height:13px;opacity:.75}
+#meteo{display:none!important}
+
+
+
+
+

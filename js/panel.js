@@ -1,4 +1,4 @@
-function reloj_(){const t=Date.now();if(t-visto<1000)return;visto=t;const f=new Date(t);$('hora').textContent=fmtPalma.format(f);
+function reloj_(){const t=Date.now();if(t-visto<1000)return;visto=t;const f=new Date(t);$('hora').textContent=fmtHora.format(f);
  if(!animaRuedas)return;const real=alturaSol(f)<-3;if(real!==eraNoche){eraNoche=real;if(noche!==real)luzTecla('n')}}
 function cuadroModelo(src){const c=document.createElement('canvas');c.width=1024;c.height=514;const t=new T.CanvasTexture(c);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;
  const img=new Image();lambo={g:c.getContext('2d'),t,img};img.onload=()=>pintaLambo(0);img.src=src;
