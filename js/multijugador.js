@@ -234,7 +234,7 @@ let p=peers.get(id);
   p={id,color,mesh:crearCoche(color),current:null};peers.set(id,p)}
  const b=window.mapBounds,cl=(n,a,z)=>Math.max(a,Math.min(z,n));
  p.target={x:cl(d.x,b.minX,b.maxX),z:cl(d.z,b.minZ,b.maxZ),y:cl(d.y,-20,50),yaw:d.yaw};
- Object.assign(p,{name:String(d.name).slice(0,16),x:p.target.x,z:p.target.z,yaw:d.yaw,speed:d.speed,age:d.age,away:!!d.away,lastSeen:Date.now(),dir:Number.isFinite(d.dir)?d.dir:0,coche:COCHES.some(c=>c.id===d.coche)?d.coche:'f40',viejo:!d.coche,rpm:Number.isFinite(d.rpm)?Math.max(700,Math.min(10000,d.rpm)):950,gas:Number.isFinite(d.gas)?Math.max(0,Math.min(1,d.gas)):0,pito:d.pito===true,pint:Number.isInteger(d.pint)?d.pint:-1});
+ Object.assign(p,{name:String(d.name).slice(0,16),x:p.target.x,z:p.target.z,yaw:d.yaw,speed:d.speed,age:d.age,away:!!d.away,lastSeen:Date.now(),dir:Number.isFinite(d.dir)?d.dir:0,coche:COCHES.some(c=>c.id===d.coche)?d.coche:'gt3rs',viejo:!d.coche,rpm:Number.isFinite(d.rpm)?Math.max(700,Math.min(10000,d.rpm)):950,gas:Number.isFinite(d.gas)?Math.max(0,Math.min(1,d.gas)):0,pito:d.pito===true,pint:Number.isInteger(d.pint)?d.pint:-1});
 vestir(p);
 p.pe=Array.isArray(d.pe)&&d.pe.length==23&&d.pe.every(Number.isFinite)?d.pe:null;
 p.lz=Array.isArray(d.lz)&&d.lz.length==7&&d.lz.every(Number.isFinite)?d.lz:null;

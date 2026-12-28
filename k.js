@@ -1,1 +1,0 @@
-const fs=require('fs'),zlib=require('zlib');global.DATOS={};eval(fs.readFileSync('datos/modelo-f40.js','utf8'));const D=DATOS['modelo-f40'];console.log(Object.keys(D),Object.keys(D).map(k=>k+':'+JSON.stringify(D[k]).slice(0,600)).join('\n'))
