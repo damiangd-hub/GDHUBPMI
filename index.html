@@ -15,7 +15,7 @@ for(const t of['keydown','keyup','keypress'])addEventListener(t,e=>{if(window.co
 <script>const DIST_DETALLE=450; /* m: distancia para ocultar balcones y azoteas */</script>
 <!-- ===== LÍMITE DE TAMAÑO: este archivo NO debe superar 25 MB. Comprobarlo tras cada cambio. ===== -->
 <script>/* cualquier error se ve en pantalla, sin abrir F12 */
-window.VERSION='v17';
+window.VERSION='v34';
 window.fallo=e=>{let c=document.getElementById('fallo');if(!c){c=document.createElement('div');c.id='fallo';c.style.cssText='position:fixed;left:10px;right:10px;bottom:45%;z-index:99999;background:#b3141c;color:#fff;font:14px monospace;padding:10px;user-select:text;white-space:pre-wrap';(document.body||document.documentElement).appendChild(c)}
  const t=VERSION+' · '+(e&&e.stack?e.stack.split('\n').slice(0,3).join('\n'):e);if(!c.textContent){c.textContent=t;console.error(e)}};
 addEventListener('error',e=>e.message&&fallo(e.error&&e.error.stack?e.error:e.message+' '+e.filename+':'+e.lineno));
@@ -57,12 +57,12 @@ if(matchMedia('(hover:none) and (pointer:coarse)').matches||/Android|iPhone|iPad
 
 
 
-<script src="js/coches.js?v=17"></script>
+<script src="js/coches.js?v=34"></script>
 <script src="js/gps-mapa.js?v=17"></script>
 <script src="datos/sonido-choque.js"></script>
 <script src="js/sonido.js?v=18"></script>
 <script src="js/panel.js?v=17"></script>
-<script src="js/juego.js?v=22"></script>
+<script src="js/juego.js?v=34"></script>
 <script src="js/mobiliario.js"></script>
 <script src="js/zona-verdaguer.js?v=17"></script>
 <script src="js/zona-plaza.js?v=18"></script>
@@ -81,7 +81,7 @@ if(matchMedia('(hover:none) and (pointer:coarse)').matches||/Android|iPhone|iPad
 <script id="movil-js" src="js/movil-js.js?v=17"></script>
 <link rel="stylesheet" href="css/estilo5.css?v=17" id="pro">
 <script src="js/extra3.js?v=17"></script>
-<script type="module" id="multijugador" src="js/multijugador.js?v=18"></script>
+<script type="module" id="multijugador" src="js/multijugador.js?v=34"></script>
 <style>input,select,textarea{font-size:16px!important}</style>
 <script>
 /* sin zoom de página: iOS ignora user-scalable=no */

@@ -1008,7 +1008,7 @@ window.camaraP=w=>{if(window.prof>-1)return;for(let k=0;k<20&&!union(w.x,w.z,.4)
 }
 {const c=document.createElement('div');c.style.cssText='order:99;max-width:230px;margin-top:4px;padding:8px 10px;border-top:1px solid #ffffff30;font-size:11px;line-height:1.5';
 const a=(u,t)=>'<a href="'+u+'" target="_blank" rel="noopener" style="color:var(--luz)">'+t+'</a>';
-c.innerHTML='<b>Créditos</b><br>Mapa: © colaboradores de '+a('https://www.openstreetmap.org/copyright','OpenStreetMap')+' (ODbL)<br>Personaje: «Male Body» de Alexander Antipov (Sketchfab, CC BY 4.0), simplificado y coloreado. McLaren P1: «McLaren P1» de vecarz (Sketchfab, CC BY 4.0), adaptado<br>BMW M4: «BMW M4 Modified Widebody @knitro_builds» de '+a('https://sketchfab.com/3d-models/bmw-m4-modified-widebody-knitro-builds-6e325ec23a0f41c08366472b34b8f8c8','knitro_builds')+' ('+a('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+'), optimizado<br>Motor 3D: '+a('https://threejs.org','three.js')+' (MIT)';
+c.innerHTML='<b>Créditos</b><br>Coche F40: GabryRNR (mod de BeamNG.drive)<br>Mapa: © colaboradores de '+a('https://www.openstreetmap.org/copyright','OpenStreetMap')+' (ODbL)<br>Personaje: «Male Body» de Alexander Antipov (Sketchfab, CC BY 4.0), simplificado y coloreado. McLaren P1: «McLaren P1» de vecarz (Sketchfab, CC BY 4.0), adaptado<br>BMW M4: «BMW M4 Modified Widebody @knitro_builds» de '+a('https://sketchfab.com/3d-models/bmw-m4-modified-widebody-knitro-builds-6e325ec23a0f41c08366472b34b8f8c8','knitro_builds')+' ('+a('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')+'), optimizado<br>Motor 3D: '+a('https://threejs.org','three.js')+' (MIT)';
 c.innerHTML+='<div style=\"margin-top:8px;opacity:.7\">Versión beta '+VERSION+'</div>';
 document.getElementById('menu').appendChild(c)}
 
@@ -1237,11 +1237,7 @@ const OJO=new T.Vector3(.35,1.05,-.2);
 /* GARAJE: para añadir un coche, mete su <script type="application/json" id="modelo-xxx"> y una línea aquí.
    'car' permite cambiar valores de CAR (conducción) solo para ese coche. */
 const COCHES=[
- {id:'f40',nombre:'Coche rojo clásico',modelo:'modelo-f40',sonido:'sonido-f40',car:{ralenti:1100,corte:7800,deposito:120,m:1050,L:2.45,a:1.42,b:1.03,h:.40,Iz:1350,R:.33,cambios:[2.769,1.722,1.227,.963,.767],final:3.2,par:[[950,230],[2500,320],[3500,460],[4500,640],[5500,690],[6500,685],[7500,655],[8000,540],[8500,400]]}},
- {id:'m4',nombre:'Cupé ancho blanco',modelo:'modelo-m4',sonido:'sonido-m4',car:{ralenti:750,corte:7200,deposito:59,m:1730,L:2.857,a:1.35,b:1.507,h:.48,Iz:2400,R:.34,cambios:[5,3.2,2.143,1.72,1.313,1,.823,.64],final:3.154,marchaAtras:3.478,par:[[950,330],[1800,480],[2750,650],[5500,650],[6250,573],[7200,490],[9000,300]],arrastre:.47,carga:.5,muD:1.25,muT:1.34,dirMax:.55,relacion:14.1}},
- {id:'p1',nombre:'Híbrido dorado',modelo:'modelo-p1',sonido:'sonido-p1',car:{ralenti:1100,corte:8500,deposito:72,m:1490,L:2.67,a:1.53,b:1.14,h:.42,Iz:1800,R:.349,cambios:[3.98,2.61,1.9,1.48,1.16,.91,.69],final:3.31,marchaAtras:2.8,par:[[950,420],[2000,650],[3000,820],[4000,900],[5500,900],[7000,890],[7500,858],[8000,800],[8500,720]],arrastre:.62,carga:1.15,muD:1.5,muT:1.6}},
- {id:'gt3rs',nombre:'Cupé blanco con alerón',modelo:'modelo',car:{}},
- {id:'aventador',nombre:'Descapotable blanco',modelo:'modelo-aventador',sonido:'sonido-aventador',car:{ralenti:950,corte:8500,deposito:90,m:1800,L:2.70,a:1.55,b:1.15,Iz:2100,R:.355,cambios:[3.91,2.44,1.81,1.46,1.19,.97,.84],final:3.6,par:[[950,330],[3000,520],[5500,690],[7000,660],[8250,596],[8500,570],[9000,400]]}},
+ {id:'f40',nombre:'Deportivo rojo V8',modelo:'modelo-f40',sonido:'sonido-f40',car:{ralenti:1100,corte:7800,deposito:120,m:1050,L:2.45,a:1.42,b:1.03,h:.40,Iz:1350,R:.33,cambios:[2.769,1.722,1.227,.963,.767],final:3.2,par:[[950,230],[2500,320],[3500,460],[4500,640],[5500,690],[6500,685],[7500,655],[8000,540],[8500,400]]}},
 ];
 let elegido=null;try{elegido=localStorage.getItem('coche')}catch(e){}
 const ACTUAL=COCHES.find(c=>c.id===elegido)||COCHES[0];
@@ -1258,9 +1254,13 @@ Object.assign(CAR,ACTUAL.car);
  window.VIDRIOS=D.retro||null;
  const maps=D.maps.map(src=>{const t=new T.TextureLoader().load(src);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t});
  const piezas={body:new T.Group()},giran=[],pintura=[];
- const SKINS=window.SKINS=[['Blanco',0xffffff],['Rojo',0xff0004],['Amarillo Racing',0xffd000],['Azul Shark',0x1047c9],['Plata GT',0xb8bcc6],['Gris GT',0x504f55],['Azul Dolomita',0x8d99b5],['Verde Racing',0x008c34],['Ultravioleta',0x0f0026],['Negro',0x050505]];
+ const SKINS=window.SKINS=[['Rosso Scarlatto',0x941f1f],['Bianco Perla',0xffffff],['Bianco Osso',0xf2f0ed],['Carbone',0x262626],['Antracite',0x1a1a1b],['Argento',0xa6a6a6],['Nero Puro',0x000000],['Caramello',0xcfa379],['Limoncello',0xf7e3b0],['Sciampagna',0xa99788],['Cioccolato',0x7c5131],['Prugna',0x3e1c20],['Mercurio',0x857c75],['Rosso Fiamma',0x14281b],['Verde Speciale',0x94b200],['Rosso Stradale',0xcc1a1a],['Arancio Vampata',0xe66600],['Giallo Fulmine',0xd9bf00],['Giallo Vampata',0xd9cc1a],['Giallo Autunno',0x856530],['Viola',0x1a1a33],['Borgogna',0x800000],['Verde Bosco',0x142e1b],['Turchese',0x3d7a7a],['Acquamarina',0x0d80b2],['Blu Mare',0x29478f],['Verde Vibrante',0x2e5c17],['Azzurro',0x006680],['Blu Marina',0x00123b],['Blu Tropicale',0x3380a6],['Arancione',0xf4c055],['Blu Cielo',0x4eaec8],['Blu Vibrante',0x145cbf],['Blu Brillante',0x0061bf],['Rosso Velluto',0x661818],['Mezzanotte',0x1b2438],['Blu Bermuda',0x1d3032],['Verde Foresta',0x0e4135],['Verde Cactus',0x5f8324],['Arancio Bruciato',0x9c4f1c],['Marrone Chiaro',0x835e38],['Bronzo',0x91540f],['Grigio Ostrica',0x5a6276],['Alabastro',0xd9cfc1],['Zinco',0xa19e96],['Verde Opale',0x385e54],['Inchiostro',0x12181b],['Verde Felce',0x394d38]];
  let ns=0;const bc=document.createElement('button');bc.textContent='Pintura';bc.onclick=()=>{bc.blur();ns=(ns+1)%SKINS.length;window.PINTA=ns;window.SKINS=SKINS;pintura.forEach(m=>m.color.setHex(SKINS[ns][1]));aviso('Pintura: '+SKINS[ns][0])};$('menu').appendChild(bc);coche.add(piezas.body);
  for(const n in D.P){const p=new T.Group(),g=new T.Group();p.position.fromArray(D.P[n][0]);p.add(g);coche.add(p);piezas[n]=g;if(n[0]=='W')giran.push({n,p,g})}
+ /* agujas del cuadro: 270° de recorrido; reposo medido en el modelo */
+ {const A=piezas.N_TACHO,B_=piezas.N_SPEEDO,R0={},pon=(g,f,k)=>{if(!g)return;R0[k]??=g.userData.reposo;const t=(225-270*Math.max(0,Math.min(1,f)))*Math.PI/180,o=R0[k]-t;g.rotation.z=o};
+  if(A)A.userData.reposo=D.reposo.N_TACHO;if(B_)B_.userData.reposo=D.reposo.N_SPEEDO;
+  (function gira_(){requestAnimationFrame(gira_);pon(A,rpm/10000,'a');pon(B_,Math.abs(v)*3.6/360,'b')})()}
  for(const d of D.parts){const g=new T.BufferGeometry(),q=new Uint16Array(B,d.o[0],d.v*3),P=new Float32Array(d.v*3);for(let i=0;i<P.length;i++)P[i]=d.mn[i%3]+q[i]*d.sc[i%3];
   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(new Int16Array(B,d.o[1],d.v*3),3,true));
   g.setAttribute('uv',new T.BufferAttribute(new Float32Array(B,d.o[2],d.v*2),2));g.setIndex(new T.BufferAttribute(new Uint32Array(B,d.o[3],d.i),1));
